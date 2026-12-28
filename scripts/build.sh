@@ -13,7 +13,8 @@ IDENTITY="${SIGN_IDENTITY:--}"
 
 xcodebuild -project itsytv.xcodeproj -scheme itsytv -configuration Release \
     -destination 'platform=macOS' -derivedDataPath build/DerivedData \
-    CODE_SIGN_IDENTITY="$IDENTITY" build -quiet
+    CODE_SIGN_IDENTITY="$IDENTITY" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" \
+    PROVISIONING_PROFILE_SPECIFIER="" build -quiet
 
 mkdir -p dist
 rm -rf "dist/TV Remote.app"
