@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds "TV Remote.app" into dist/. Run from anywhere inside the clone.
+# Builds a universal (Apple silicon and Intel) "TV Remote.app" into dist/. Run from anywhere inside the clone.
 #
 #   scripts/build.sh                                         signed to run locally
 #   SIGN_IDENTITY="Apple Development: …" scripts/build.sh    signed with your own certificate
@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 IDENTITY="${SIGN_IDENTITY:--}"
 
 xcodebuild -project itsytv.xcodeproj -scheme itsytv -configuration Release \
-    -destination 'platform=macOS' -derivedDataPath build/DerivedData \
+    -destination 'generic/platform=macOS' -derivedDataPath build/DerivedData ONLY_ACTIVE_ARCH=NO \
     CODE_SIGN_IDENTITY="$IDENTITY" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" \
     PROVISIONING_PROFILE_SPECIFIER="" build -quiet
 
