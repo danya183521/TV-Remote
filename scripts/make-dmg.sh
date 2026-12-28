@@ -23,6 +23,12 @@ rm -f "$DMG"
 "$DMGBUILD" -s scripts/dmg/settings.py -D app="$PWD/$APP" -D background="$WORK/background.png" \
     "TV Remote" "$DMG" >/dev/null
 
+# The app inside the image must still pass a strict signature check.
+MOUNT=$(mktemp -d)
+hdiutil attach "$DMG" -nobrowse -readonly -quiet -mountpoint "$MOUNT"
+codesign --verify --deep --strict "$MOUNT/TV Remote.app" || { hdiutil detach "$MOUNT" -quiet; echo "The app in the image fails its signature check" >&2; exit 1; }
+hdiutil detach "$MOUNT" -quiet
+
 (cd dist && shasum -a 256 "TV-Remote-$VERSION.dmg" > "TV-Remote-$VERSION.dmg.sha256")
 echo "Built $DMG"
 cat "$DMG.sha256"

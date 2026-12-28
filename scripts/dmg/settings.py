@@ -5,7 +5,7 @@ app = defines["app"]  # noqa: F821 – dmgbuild provides `defines`
 format = "UDZO"
 files = [app]
 symlinks = {"Applications": "/Applications"}
-hide_extensions = ["TV Remote.app"]
+# No hide_extensions: it writes Finder info onto the app, which breaks its code signature.
 
 background = defines["background"]  # noqa: F821
 window_rect = ((240, 180), (640, 400))
