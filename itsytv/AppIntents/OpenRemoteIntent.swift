@@ -39,8 +39,8 @@ struct AppleTVDeviceQuery: EntityQuery {
 }
 
 struct OpenRemoteIntent: AppIntent {
-    static var title: LocalizedStringResource = "Open itsytv remote"
-    static var description: IntentDescription = "Opens the itsytv remote control panel for an Apple TV"
+    static var title: LocalizedStringResource = "Open TV Remote"
+    static var description: IntentDescription = "Opens the remote for an Apple TV"
     static var openAppWhenRun = true
 
     @Parameter(title: "Apple TV", description: "Which Apple TV to control")
@@ -72,7 +72,7 @@ struct OpenRemoteIntent: AppIntent {
         var localizedStringResource: LocalizedStringResource {
             switch self {
             case .appNotReady:
-                "itsytv failed to start — please try again"
+                "TV Remote failed to start — please try again"
             }
         }
     }

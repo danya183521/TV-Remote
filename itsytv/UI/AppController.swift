@@ -151,7 +151,7 @@ final class AppController: NSObject, NSMenuDelegate {
             // A remote's clickpad: a template image in the asset catalog (vector, 18 × 18), so it takes
             // the menu bar's colour.
             let image = NSImage(named: "MenuBarIcon")
-            image?.accessibilityDescription = "Itsytv"
+            image?.accessibilityDescription = "TV Remote"
             button.image = image
             // Handle clicks ourselves instead of attaching the menu permanently:
             // a left-click while the remote is closed jumps straight to the last
@@ -251,6 +251,8 @@ final class AppController: NSObject, NSMenuDelegate {
             self?.updateInputCapture()
         }
         MediaKeyTap.shared.onAction = { [weak self] action in self?.handleMediaKey(action) }
+        // Asked for every key: between a lost connection and the next state check no key is held back.
+        MediaKeyTap.shared.shouldCapture = { [weak self] in self?.inputCapture.capturesMediaKeys ?? false }
     }
 
     // MARK: - Input capture
@@ -404,6 +406,8 @@ final class AppController: NSObject, NSMenuDelegate {
     }
 
     private var shouldShowItsyhomePromo: Bool {
+        // Itsytv's own cross-promotion has no place in a fork.
+        guard Bundle.main.bundleIdentifier == AppDelegate.upstreamBundleID else { return false }
         let hasDevices = hasPairedDevice
         let isInstalled: Bool = {
             guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.nickustinov.itsyhome") else {
@@ -433,7 +437,7 @@ final class AppController: NSObject, NSMenuDelegate {
                 self?.manager.disconnect()
             })
         case .localNetworkDenied:
-            for line in ["Local network access is off", "Turn on Itsytv under Local Network"] {
+            for line in [L("Local network access is off"), L("Turn on TV Remote under Local Network")] {
                 let item = NSMenuItem(title: line, action: nil, keyEquivalent: "")
                 item.isEnabled = false
                 menu.addItem(item)
@@ -452,7 +456,7 @@ final class AppController: NSObject, NSMenuDelegate {
             pairingItem = pairing
             menu.addItem(pairing)
         case .error(let message):
-            let errorItem = NSMenuItem(title: message, action: nil, keyEquivalent: "")
+            let errorItem = NSMenuItem(title: L(message), action: nil, keyEquivalent: "")
             errorItem.isEnabled = false
             menu.addItem(errorItem)
             menu.addItem(NSMenuItem.separator())
@@ -564,7 +568,7 @@ final class AppController: NSObject, NSMenuDelegate {
         if isNearest {
             let nearestX = labelRightEdge - iconSize
             let nearestView = NSImageView(frame: NSRect(x: nearestX, y: iconY, width: iconSize, height: iconSize))
-            nearestView.image = NSImage(systemSymbolName: "location.fill", accessibilityDescription: "Nearest")?
+            nearestView.image = NSImage(systemSymbolName: "location.fill", accessibilityDescription: L("Nearest"))?
                 .withSymbolConfiguration(.init(pointSize: 10, weight: .regular))
             nearestView.contentTintColor = .tertiaryLabelColor
             nearestView.imageScaling = .scaleNone

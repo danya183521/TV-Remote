@@ -68,7 +68,7 @@ struct ShortcutsSheetView: View {
 
                 ForEach(RemoteShortcut.groups, id: \.title) { group in
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(group.title.uppercased())
+                        Text(L(group.title).uppercased())
                             .font(.caption2.weight(.semibold))
                             .foregroundStyle(.tertiary)
                             .padding(.leading, 8)
@@ -151,7 +151,7 @@ private struct ShortcutRow: View {
             }
             .contentShape(Rectangle())
             .onTapGesture { settings.recording = isRecording ? nil : shortcut }
-            .help(isRecording ? "Click to cancel" : "Click to change")
+            .help(L(isRecording ? "Click to cancel" : "Click to change"))
 
             // Fixed slot keeps the key caps aligned whether or not a row is customized.
             Button {

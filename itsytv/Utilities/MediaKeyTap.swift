@@ -15,6 +15,8 @@ final class MediaKeyTap {
     static let shared = MediaKeyTap()
 
     var onAction: ((MediaKeyAction) -> Void)?
+    /// Whether the keys still belong to the Apple TV at this very moment.
+    var shouldCapture: (() -> Bool)?
     private var tap: CFMachPort?
     private var source: CFRunLoopSource?
 
@@ -68,7 +70,7 @@ final class MediaKeyTap {
         guard type.rawValue == UInt32(NSEvent.EventType.systemDefined.rawValue),
               let nsEvent = NSEvent(cgEvent: event) else { return Unmanaged.passUnretained(event) }
         let key = MediaKeyEvent(subtype: Int(nsEvent.subtype.rawValue), data1: nsEvent.data1)
-        switch MediaKeyRouting.decide(key, capturing: isRunning) {
+        switch MediaKeyRouting.decide(key, capturing: isRunning && (shouldCapture?() ?? false)) {
         case .passThrough:
             return Unmanaged.passUnretained(event)
         case .swallow:

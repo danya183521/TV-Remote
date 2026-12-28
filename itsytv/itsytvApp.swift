@@ -61,7 +61,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #if APPSTORE
         let promoAvailable = false
         #else
-        let promoAvailable = IosPromoHelper.shouldShow
+        // Itsytv promotes its iPhone app here; TV Remote has none.
+        let promoAvailable = IosPromoHelper.shouldShow && Bundle.main.bundleIdentifier == AppDelegate.upstreamBundleID
         #endif
         switch LaunchGreeting.decide(showWelcome: showWelcome, hasUsedApp: hasUsedApp, promoAvailable: promoAvailable) {
         case .welcome:

@@ -1,7 +1,56 @@
 {
   "sourceLanguage": "en",
-  "version": "1.0",
   "strings": {
+    "AirPlay connection timed out": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Истекло время подключения по AirPlay"
+          }
+        }
+      }
+    },
+    "AirPlay decryption failed during verify": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ошибка расшифровки AirPlay при проверке пары"
+          }
+        }
+      }
+    },
+    "AirPlay server identity mismatch": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV не совпадает с сохранённой парой (AirPlay)"
+          }
+        }
+      }
+    },
+    "AirPlay signature verification failed": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить подпись AirPlay"
+          }
+        }
+      }
+    },
+    "Allow media keys…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешить медиаклавиши…"
+          }
+        }
+      }
+    },
     "Always on top": {
       "localizations": {
         "ru": {
@@ -88,6 +137,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Отменить"
+          }
+        }
+      }
+    },
+    "Can’t see the icon? Your menu bar may be full, or TV Remote is turned off in System Settings → Menu Bar. Open TV Remote again from Spotlight or Finder and it opens at the top of your screen.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не видите значок? Возможно, строка меню заполнена или TV Remote выключен в «Системных настройках» → «Строка меню». Откройте TV Remote ещё раз из Spotlight или Finder, и пульт появится вверху экрана."
           }
         }
       }
@@ -212,6 +271,16 @@
         }
       }
     },
+    "Decryption failed during verify": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ошибка расшифровки при проверке пары"
+          }
+        }
+      }
+    },
     "Dismiss": {
       "localizations": {
         "ru": {
@@ -252,6 +321,26 @@
         }
       }
     },
+    "Failed to decrypt server identity": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось расшифровать данные Apple TV"
+          }
+        }
+      }
+    },
+    "Failed to derive session keys": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось получить ключи сеанса"
+          }
+        }
+      }
+    },
     "Forward 10 seconds": {
       "localizations": {
         "ru": {
@@ -282,12 +371,52 @@
         }
       }
     },
-    "Itsytv lives in your menu bar": {
+    "Invalid AirPlay response": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "TV Remote находится в строке меню"
+            "value": "Некорректный ответ AirPlay"
+          }
+        }
+      }
+    },
+    "Invalid AirPlay verify response": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Некорректный ответ AirPlay при проверке пары"
+          }
+        }
+      }
+    },
+    "Invalid response from Apple TV": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Некорректный ответ от Apple TV"
+          }
+        }
+      }
+    },
+    "Invalid verify response": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Некорректный ответ при проверке пары"
+          }
+        }
+      }
+    },
+    "Its icon is hidden right now – your menu bar is full, or TV Remote is turned off in System Settings → Menu Bar.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас значок скрыт: строка меню заполнена или TV Remote выключен в «Системных настройках» → «Строка меню»."
           }
         }
       }
@@ -362,6 +491,16 @@
         }
       }
     },
+    "Mac media keys control Apple TV": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Медиаклавиши Mac управляют Apple TV"
+          }
+        }
+      }
+    },
     "Menu Bar Settings": {
       "localizations": {
         "ru": {
@@ -378,6 +517,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выключить звук"
+          }
+        }
+      }
+    },
+    "Navigation": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Навигация"
+          }
+        }
+      }
+    },
+    "Nearest": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ближайшая"
+          }
+        }
+      }
+    },
+    "No challenge received from Apple TV": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV не прислала запрос на проверку"
           }
         }
       }
@@ -422,6 +591,36 @@
         }
       }
     },
+    "Open TV Remote": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть TV Remote"
+          }
+        }
+      }
+    },
+    "Opens the remote for an Apple TV": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает пульт для Apple TV"
+          }
+        }
+      }
+    },
+    "PIN verification failed": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить PIN"
+          }
+        }
+      }
+    },
     "Paired devices": {
       "localizations": {
         "ru": {
@@ -438,6 +637,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Создание пары"
+          }
+        }
+      }
+    },
+    "Pairing rejected by Apple TV – check AirPlay access settings or try unpairing and pairing again": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV отклонила создание пары — проверьте настройки доступа AirPlay или разорвите пару и создайте её заново"
           }
         }
       }
@@ -462,12 +671,32 @@
         }
       }
     },
+    "Playback": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Воспроизведение"
+          }
+        }
+      }
+    },
     "Power": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Питание"
+          }
+        }
+      }
+    },
+    "Press a shortcut or click a button – nothing is sent to your Apple TV. Click the keys in a row to change them.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нажмите сочетание или кнопку — на Apple TV ничего не отправляется. Чтобы изменить клавиши, нажмите на них в строке."
           }
         }
       }
@@ -492,12 +721,32 @@
         }
       }
     },
+    "Remote": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пульт"
+          }
+        }
+      }
+    },
     "Remove hotkey": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Удалить горячую клавишу"
+          }
+        }
+      }
+    },
+    "Restore default (%@)": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить стандартное (%@)"
           }
         }
       }
@@ -572,12 +821,32 @@
         }
       }
     },
+    "Server identity mismatch": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple TV не совпадает с сохранённой парой"
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Настройки"
+          }
+        }
+      }
+    },
+    "Shortcuts work while the remote is the active window. Hold esc to go Home, hold ⌫ for Control Center, hold ↩ for the context menu.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сочетания работают, пока окно пульта активно. Удерживайте esc для экрана «Домой», ⌫ — для Пункта управления, ↩ — для контекстного меню."
           }
         }
       }
@@ -632,6 +901,16 @@
         }
       }
     },
+    "Signature verification failed": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось проверить подпись"
+          }
+        }
+      }
+    },
     "Software updates": {
       "localizations": {
         "ru": {
@@ -648,6 +927,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "TV / Домой"
+          }
+        }
+      }
+    },
+    "TV Remote failed to start — please try again": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось запустить TV Remote — попробуйте ещё раз"
+          }
+        }
+      }
+    },
+    "TV Remote lives in your menu bar": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "TV Remote находится в строке меню"
           }
         }
       }
@@ -672,6 +971,16 @@
         }
       }
     },
+    "Too many attempts – try again later": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Слишком много попыток — повторите позже"
+          }
+        }
+      }
+    },
     "Touch area": {
       "localizations": {
         "ru": {
@@ -692,12 +1001,32 @@
         }
       }
     },
-    "Turn on Itsytv in System Settings → Privacy & Security → Local Network.": {
+    "Turn it on there (or turn off icons you don’t need), or keep TV Remote in the Dock – click it any time to open the remote.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включите его там (или выключите ненужные значки) либо оставьте TV Remote в Dock — нажмите его в любой момент, чтобы открыть пульт."
+          }
+        }
+      }
+    },
+    "Turn on TV Remote in System Settings → Privacy & Security → Local Network.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Включите TV Remote в «Системных настройках» → «Конфиденциальность и безопасность» → «Локальная сеть»."
+          }
+        }
+      }
+    },
+    "Turn on TV Remote under Local Network": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включите TV Remote в разделе «Локальная сеть»"
           }
         }
       }
@@ -822,6 +1151,26 @@
         }
       }
     },
+    "Which Apple TV to control": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Какой Apple TV управлять"
+          }
+        }
+      }
+    },
+    "Wrong PIN": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неверный PIN"
+          }
+        }
+      }
+    },
     "not on the network": {
       "localizations": {
         "ru": {
@@ -831,26 +1180,7 @@
           }
         }
       }
-    },
-    "Mac media keys control Apple TV": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Медиаклавиши Mac управляют Apple TV"
-          }
-        }
-      }
-    },
-    "Allow media keys…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Разрешить медиаклавиши…"
-          }
-        }
-      }
     }
-  }
+  },
+  "version": "1.0"
 }

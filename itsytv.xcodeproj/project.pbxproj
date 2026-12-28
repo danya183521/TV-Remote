@@ -84,6 +84,7 @@
 		A91E66B49ABA518741D9995D /* CloseOnClickOutside.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D50153025C7761FC914BE41 /* CloseOnClickOutside.swift */; };
 		AEDE158D69D70DA87BAFA371 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500EE2C7FC8E849D96A01D90 /* WelcomeView.swift */; };
 		B0FAA86CBDC3DCDB9A207DB1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8218A013AEA145818067D58C /* PrivacyInfo.xcprivacy */; };
+		B27CB9531CBFE8CECF978AB6 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 97C717CADF0F8C4FFB69D8B1 /* InfoPlist.xcstrings */; };
 		B2D48F6D53C069B0E7910631 /* MenuBarIconVisibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2558DF9EB3FE1A00F39F7C6 /* MenuBarIconVisibilityTests.swift */; };
 		B3B6F31551DA6013D68D5132 /* CloseOnClickOutsideTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B44AEB3CDB157F4368D8B06B /* CloseOnClickOutsideTests.swift */; };
 		B3C225E72E537BB7DA1DB05A /* ShortcutKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54BD4083F0A106BE5673E03D /* ShortcutKeys.swift */; };
@@ -92,6 +93,7 @@
 		B8483A0A1BF37DA6E2172C9B /* ReviewPromptRuleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49D8B07B232DD6FA52F96692 /* ReviewPromptRuleTests.swift */; };
 		BB4F542D8C8E571692C0D922 /* itsytvApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48BCC5968171B43AA6DCC750 /* itsytvApp.swift */; };
 		BE5072850948A910626F6116 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = EE100F042147B76D5B463C1C /* Localizable.xcstrings */; };
+		C21041C8978A0D63F6CF30AF /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 97C717CADF0F8C4FFB69D8B1 /* InfoPlist.xcstrings */; };
 		C3937F8411EB94ACF7E247B3 /* ScriptCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5816496F57FB6E465E2F7AE1 /* ScriptCommands.swift */; };
 		C41F94A7771882B8D575BFC0 /* SystemSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0BABFCB8BBEB450B827ED55 /* SystemSettingsPane.swift */; };
 		C4D299E347F6B21C232C7F73 /* MediaKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959613DB0D271C7301695167 /* MediaKeys.swift */; };
@@ -148,6 +150,7 @@
 		84C05CDEE58FEFC7BE736063 /* DockIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockIcon.swift; sourceTree = "<group>"; };
 		8C80C428BF9323C023E1BF27 /* OpenRemoteIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRemoteIntent.swift; sourceTree = "<group>"; };
 		959613DB0D271C7301695167 /* MediaKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaKeys.swift; sourceTree = "<group>"; };
+		97C717CADF0F8C4FFB69D8B1 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		A0BABFCB8BBEB450B827ED55 /* SystemSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSettingsPane.swift; sourceTree = "<group>"; };
 		A88B494B3394351AB0EC2B9F /* HotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyManager.swift; sourceTree = "<group>"; };
 		AA2D6063AC7B282E69D7CB6C /* LaunchGreetingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchGreetingTests.swift; sourceTree = "<group>"; };
@@ -212,6 +215,7 @@
 			children = (
 				E39A096E194EF552A2076056 /* AppIcon.icon */,
 				5F28993B7D227EBA7044C284 /* Assets.xcassets */,
+				97C717CADF0F8C4FFB69D8B1 /* InfoPlist.xcstrings */,
 				301E241A7522A003FDE0488B /* itsyhome-icon.png */,
 				EE100F042147B76D5B463C1C /* Localizable.xcstrings */,
 			);
@@ -469,6 +473,7 @@
 			files = (
 				375C4628EBE6F2DA557DE3FA /* AppIcon.icon in Resources */,
 				3D130801D89FB8DBBCF801BF /* Assets.xcassets in Resources */,
+				B27CB9531CBFE8CECF978AB6 /* InfoPlist.xcstrings in Resources */,
 				BE5072850948A910626F6116 /* Localizable.xcstrings in Resources */,
 				4D5A354CFCA8402CA7382DA8 /* PrivacyInfo.xcprivacy in Resources */,
 				9130ABB43545D6E6C92F87BA /* itsyhome-icon.png in Resources */,
@@ -482,6 +487,7 @@
 			files = (
 				97DBB59A6D9DE55C52D1A3B1 /* AppIcon.icon in Resources */,
 				DF7A28DDC9376707C01EBF3B /* Assets.xcassets in Resources */,
+				C21041C8978A0D63F6CF30AF /* InfoPlist.xcstrings in Resources */,
 				B819EA93B30F359BE1DEDCA2 /* Localizable.xcstrings in Resources */,
 				B0FAA86CBDC3DCDB9A207DB1 /* PrivacyInfo.xcprivacy in Resources */,
 				3751F39F3E79425194500C18 /* itsyhome-icon.png in Resources */,

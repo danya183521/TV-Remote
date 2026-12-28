@@ -1111,7 +1111,8 @@ struct ErrorView: View {
             Image(systemName: "exclamationmark.triangle")
                 .font(.title)
                 .foregroundStyle(.orange)
-            Text(message)
+            // The Apple TV's errors come from itsytv-core as plain English strings.
+            Text(L(message))
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
             Button("Dismiss") {
@@ -1149,7 +1150,7 @@ struct LocalNetworkDeniedView: View {
             Text("Local network access is off")
                 .font(.subheadline)
                 .multilineTextAlignment(.center)
-            Text("Turn on Itsytv in System Settings → Privacy & Security → Local Network.")
+            Text("Turn on TV Remote in System Settings → Privacy & Security → Local Network.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
