@@ -10,7 +10,8 @@ TV Remote is a fork of Itsytv 2.0.0. Everything below this entry is Itsytv's own
 - The window opens under the menu bar icon and closes like a menu; pinned, it stays on top
 - ⏮ ⏯ ⏭ and the volume keys control the Apple TV while the remote has the keyboard, and nothing on the Mac (needs Accessibility access; off without it)
 - A text field on the Apple TV takes the Mac's keyboard by itself
-- Russian localisation
+- English and Russian in every window, menu, error and system prompt
+- A universal build for Apple silicon and Intel, and an installer disk image
 - Its own bundle identifier, preferences and Keychain service, so it runs next to Itsytv
 
 ## 2.0.0

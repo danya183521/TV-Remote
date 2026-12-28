@@ -2,6 +2,8 @@
 
 # TV Remote for Mac
 
+<p align="center"><a href="https://github.com/danya183521/TV-Remote/releases/latest/download/TV-Remote-1.0.0.dmg"><img src="https://img.shields.io/badge/Download-TV%20Remote%201.0.0%20for%20Mac-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download TV Remote 1.0.0 for Mac"></a></p>
+
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-brightgreen.svg)](https://www.apple.com/macos/)
 [![Swift 5.10](https://img.shields.io/badge/swift-5.10-orange.svg)](https://swift.org)
@@ -21,7 +23,7 @@ TV Remote is a fork of [Itsytv](https://github.com/nickustinov/itsytv-macos) by 
 - **Typing.** When a text field gets focus on the Apple TV, a field opens in the remote and the Mac's keyboard types into it, in any layout.
 - **Apps.** The grid of apps installed on the Apple TV, in the order you choose.
 - **Several Apple TVs.** Click the name at the top to switch.
-- English and Russian.
+- **English and Russian**, following the language of macOS.
 
 Everything runs on your local network. There is no account, no server and no analytics. Pairing credentials are stored in the macOS Keychain.
 
@@ -33,7 +35,28 @@ Everything runs on your local network. There is no account, no server and no ana
 
 ## Install
 
-There is no prebuilt download yet: build the app from source, which takes a few minutes.
+1. Download [TV-Remote-1.0.0.dmg](https://github.com/danya183521/TV-Remote/releases/latest/download/TV-Remote-1.0.0.dmg) and open it.
+2. Drag TV Remote to the Applications folder.
+3. Open TV Remote from Applications. The first time, macOS refuses to open it, because the app is not notarised by Apple (see below). Open System Settings → Privacy & Security, scroll down to the message about TV Remote and click **Open Anyway**. This is needed once.
+
+<p align="center"><img src="docs/images/installer.png" width="640" alt="The installer window: drag TV Remote to Applications"></p>
+
+To check the download, compare its SHA-256 with the one on the [release page](https://github.com/danya183521/TV-Remote/releases/latest):
+
+```bash
+shasum -a 256 ~/Downloads/TV-Remote-1.0.0.dmg
+```
+
+### Why macOS warns about it
+
+Notarisation needs a paid Apple Developer Program membership, which this project does not have. The download is therefore signed without a certificate ("ad hoc"): it has not been checked by Apple, and macOS cannot tell who made it. Two things follow:
+
+- Gatekeeper blocks the first launch until you choose **Open Anyway**.
+- macOS ties Keychain access to the app's signature. After you replace the app with a newer version, it asks for your login password once before the new version may read the saved pairing.
+
+If you would rather not trust a download, build the same app from the source below.
+
+### Build from source
 
 You need Xcode 16 or later. Nothing else: the Xcode project is in the repository, itsytv-core is in `Packages/`, and Xcode fetches the remaining Swift packages by itself.
 
@@ -53,11 +76,15 @@ scripts/build.sh
 cp -R "dist/TV Remote.app" /Applications/
 ```
 
-The build is signed to run on your Mac only. macOS ties Keychain access to the signature, so after every rebuild it asks for your login password before the app may read the saved pairing. To avoid that, sign with your own Apple Development certificate (free with an Apple ID, created in Xcode → Settings → Accounts):
+An app you build yourself opens without the Gatekeeper warning. To also avoid the Keychain question after each rebuild, sign with your own Apple Development certificate (free with an Apple ID, created in Xcode → Settings → Accounts):
 
 ```bash
 SIGN_IDENTITY="Apple Development: you@example.com (TEAMID)" scripts/build.sh
 ```
+
+### Uninstall
+
+Quit TV Remote from the gear button and move it from Applications to the Trash. To remove the saved pairing too, delete the `local.tvremote.app.credentials` items in Keychain Access.
 
 ## Pair your Apple TV
 
@@ -114,6 +141,12 @@ xcodebuild -project itsytv.xcodeproj -scheme itsytv -destination 'platform=macOS
 swift test --package-path Packages/itsytv-core
 ```
 
+To pack the built app into the installer disk image (needs [dmgbuild](https://github.com/dmgbuild/dmgbuild), `pip install dmgbuild`):
+
+```bash
+scripts/make-dmg.sh
+```
+
 The project file is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen). After adding or removing a file, run `xcodegen generate` and commit the result.
 
 | Path | Contents |
@@ -122,6 +155,8 @@ The project file is generated from `project.yml` with [XcodeGen](https://github.
 | `itsytv/UI/AppController.swift` | Menu bar item, window, keyboard and focus |
 | `itsytv/Remote/` | Window placement and input routing, plain Swift with tests |
 | `itsytv/Utilities/MediaKeyTap.swift` | The media key event tap |
+| `itsytv/Resources/Localizable.xcstrings` | The Russian translation |
+| `scripts/` | Building the app and the disk image |
 | `Packages/itsytv-core/` | Discovery, pairing and the Apple TV protocols, from Itsytv |
 
 To look at the layout without an Apple TV, run a Debug build with the environment variable `ITSYTV_PREVIEW_LAYOUT=1`.
@@ -137,7 +172,8 @@ Itsytv's Now Playing card is not on the main screen; its AppleScript commands, S
 - The Apple TV does not report its volume, so there is no level indicator.
 - The Power button sends Itsytv's power command; what the Apple TV does with it depends on the tvOS version.
 - Closing the remote ends the connection. Opening it connects again, which takes a moment.
-- Some text in the welcome and keyboard shortcut windows still says Itsytv and is in English only.
+- The download is not notarised by Apple; see [Why macOS warns about it](#why-macos-warns-about-it).
+- There are no automatic updates. New versions appear on the [releases page](https://github.com/danya183521/TV-Remote/releases).
 
 ## License
 
