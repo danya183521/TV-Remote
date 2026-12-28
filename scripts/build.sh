@@ -10,11 +10,15 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 IDENTITY="${SIGN_IDENTITY:--}"
+# Without a certificate the hardened runtime would refuse to load the app's own frameworks
+# (library validation needs a team), and the app would quit at launch.
+HARDENED=YES
+[ "$IDENTITY" = "-" ] && HARDENED=NO
 
 xcodebuild -project itsytv.xcodeproj -scheme itsytv -configuration Release \
     -destination 'generic/platform=macOS' -derivedDataPath build/DerivedData ONLY_ACTIVE_ARCH=NO \
     CODE_SIGN_IDENTITY="$IDENTITY" CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM="" \
-    PROVISIONING_PROFILE_SPECIFIER="" build -quiet
+    PROVISIONING_PROFILE_SPECIFIER="" ENABLE_HARDENED_RUNTIME="$HARDENED" build -quiet
 
 mkdir -p dist
 rm -rf "dist/TV Remote.app"
