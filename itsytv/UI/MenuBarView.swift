@@ -34,12 +34,12 @@ struct RemoteControlView: View {
                     .font(.subheadline)
                     .lineLimit(1)
                 Spacer()
-                PanelMenuButton(deviceID: manager.connectedDeviceID ?? "") {
+                PanelMenuButton(deviceID: manager.connectedDeviceID ?? "", onUnpair: {
                     if let deviceID = manager.connectedDeviceID {
                         KeychainStorage.delete(for: deviceID)
                     }
                     manager.disconnect()
-                }
+                }, label: { PanelMenuEllipsisLabel() })
                 PanelCloseButton { manager.disconnect() }
             }
             .padding(.horizontal, 8)
@@ -82,7 +82,7 @@ struct RemoteControlView: View {
                             .foregroundStyle(.secondary)
                         ComposeAwareTextField(
                             text: $keyboardText,
-                            placeholder: "Type to search...",
+                            placeholder: L("Type to search..."),
                             onCommittedTextChange: { committed in
                                 manager.updateRemoteText(committed)
                             },
@@ -525,7 +525,7 @@ struct AppGridView: View {
                             .foregroundStyle(.secondary)
                         ComposeAwareTextField(
                             text: $searchText,
-                            placeholder: "Search apps...",
+                            placeholder: L("Search apps..."),
                             onCommittedTextChange: { _ in },
                             onSubmit: { }
                         )
@@ -702,28 +702,34 @@ struct AppleAppButton: View {
 
 // MARK: - Native gesture handler (no 300ms SwiftUI tap disambiguation delay)
 
-private struct RemoteButtonGesture: NSViewRepresentable {
+struct RemoteButtonGesture: NSViewRepresentable {
+    var onPressChanged: ((Bool) -> Void)?
     let onInput: (InputAction) -> Void
 
     func makeNSView(context: Context) -> RemoteButtonGestureNSView {
         let view = RemoteButtonGestureNSView()
         view.onInput = onInput
+        view.onPressChanged = onPressChanged
         return view
     }
 
     func updateNSView(_ nsView: RemoteButtonGestureNSView, context: Context) {
         nsView.onInput = onInput
+        nsView.onPressChanged = onPressChanged
     }
 }
 
-private class RemoteButtonGestureNSView: NSView {
+final class RemoteButtonGestureNSView: NSView {
     var onInput: ((InputAction) -> Void)?
+    /// The mouse button went down on, or came up from, the control: its pressed look.
+    var onPressChanged: ((Bool) -> Void)?
     private var holdTimer: Timer?
     private var holdFired = false
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func mouseDown(with event: NSEvent) {
+        onPressChanged?(true)
         holdFired = false
         holdTimer?.invalidate()
         holdTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: false) { [weak self] _ in
@@ -734,6 +740,7 @@ private class RemoteButtonGestureNSView: NSView {
     }
 
     override func mouseUp(with event: NSEvent) {
+        onPressChanged?(false)
         holdTimer?.invalidate()
         holdTimer = nil
         guard !holdFired else { return }
@@ -746,7 +753,7 @@ private class RemoteButtonGestureNSView: NSView {
 /// iOS pan-over-dpad gesture. It listens via a local `.scrollWheel` monitor
 /// rather than the responder chain, so it never intercepts the button clicks
 /// layered beneath it; a swipe is only claimed while the cursor is over the pad.
-private struct DPadSwipeCapture: NSViewRepresentable {
+struct DPadSwipeCapture: NSViewRepresentable {
     let isEnabled: Bool
     let onBegan: () -> Void
     let onChanged: (CGPoint) -> Void
@@ -773,7 +780,7 @@ private struct DPadSwipeCapture: NSViewRepresentable {
     }
 }
 
-private final class DPadSwipeCaptureView: NSView {
+final class DPadSwipeCaptureView: NSView {
     var isEnabled = true {
         didSet {
             if !isEnabled { end() }

@@ -22,6 +22,8 @@ final class AppController: NSObject, NSMenuDelegate {
     private var keyHold: KeyHold?
     private var alwaysOnTopObserver: NSObjectProtocol?
     private var wakeObserver: NSObjectProtocol?
+    private var sleepObserver: NSObjectProtocol?
+    private var isAsleep = false
 
     init(manager: AppleTVManager, iconLoader: AppIconLoader) {
         self.manager = manager
@@ -36,6 +38,17 @@ final class AppController: NSObject, NSMenuDelegate {
         observeWake()
     }
 
+    #if DEBUG
+    /// `ITSYTV_PREVIEW_LAYOUT=1` opens the remote at launch with no Apple TV connected, to compare
+    /// the layout with the reference. Debug builds only; the controls stay dimmed and send nothing.
+    static let previewsLayout = ProcessInfo.processInfo.environment["ITSYTV_PREVIEW_LAYOUT"] == "1"
+
+    func showLayoutPreview() {
+        guard Self.previewsLayout else { return }
+        showPanel()
+    }
+    #endif
+
     func cleanup() {
         removeKeyboardMonitor()
         removeClickOutsideMonitor()
@@ -44,6 +57,11 @@ final class AppController: NSObject, NSMenuDelegate {
             NSWorkspace.shared.notificationCenter.removeObserver(observer)
             wakeObserver = nil
         }
+        if let observer = sleepObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(observer)
+            sleepObserver = nil
+        }
+        MediaKeyTap.shared.stop()
         if let observer = alwaysOnTopObserver {
             NotificationCenter.default.removeObserver(observer)
             alwaysOnTopObserver = nil
@@ -158,6 +176,12 @@ final class AppController: NSObject, NSMenuDelegate {
             return
         }
 
+        // The remote is open right here: the second click closes it.
+        if !wantsMenu, remoteOnCurrentDesktop {
+            manager.disconnect()
+            return
+        }
+
         if !wantsMenu, panel == nil, manager.connectionStatus == .connected {
             showPanel()
             return
@@ -213,8 +237,64 @@ final class AppController: NSObject, NSMenuDelegate {
         wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { [weak self] _ in
+            self?.isAsleep = false
             self?.manager.stopListeningForNearest()
             self?.updateNearestListening()
+            self?.updateInputCapture()
+        }
+        // Going to sleep: let go of a held button and give the media keys back before the lid closes.
+        sleepObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.willSleepNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.isAsleep = true
+            self?.releaseHeldKey(reason: "sleep")
+            self?.updateInputCapture()
+        }
+        MediaKeyTap.shared.onAction = { [weak self] action in self?.handleMediaKey(action) }
+    }
+
+    // MARK: - Input capture
+
+    /// Where the Mac's keys go right now (`InputCapture`).
+    private var inputCapture: InputCapture {
+        InputCapture(
+            remoteHasKeyboard: panel.map { $0.isVisible && $0.isKeyWindow } ?? false,
+            connected: manager.connectionStatus == .connected,
+            asleep: isAsleep,
+            mediaKeysEnabled: UserDefaults.standard.object(forKey: InputCapture.mediaKeysKey) as? Bool ?? true)
+    }
+
+    /// Called on every change of focus, connection, sleep and settings: the media keys are held
+    /// only while all of `InputCapture` allows it, and go back to macOS the moment it doesn't.
+    private func updateInputCapture() {
+        let capture = inputCapture
+        if capture.capturesMediaKeys {
+            MediaKeyTap.shared.start()
+        } else {
+            MediaKeyTap.shared.stop()
+        }
+        if !capture.capturesKeys { releaseHeldKey(reason: "input released") }
+    }
+
+    private func handleMediaKey(_ action: MediaKeyAction) {
+        guard inputCapture.capturesMediaKeys else { return }
+        switch action {
+        case .playPause:
+            manager.pressButton(.playPause)
+            manager.triggerKeyboardBlink(.playPause)
+        case .nextTrack:
+            manager.mrpManager.sendCommand(.nextTrack)
+        case .previousTrack:
+            manager.mrpManager.sendCommand(.previousTrack)
+        case .volumeUp:
+            manager.pressButton(.volumeUp)
+            manager.triggerKeyboardBlink(.volumeUp)
+        case .volumeDown:
+            manager.pressButton(.volumeDown)
+            manager.triggerKeyboardBlink(.volumeDown)
+        case .mute:
+            manager.toggleMute()
+            manager.triggerKeyboardBlink(.siri)
         }
     }
 
@@ -296,6 +376,7 @@ final class AppController: NSObject, NSMenuDelegate {
         lastKnownDeviceCount = currentDeviceCount
         if currentStatus != .pairing { pairingItem = nil }
         updateNearestListening()
+        updateInputCapture()
 
         switch currentStatus {
         case .disconnected:
@@ -344,11 +425,11 @@ final class AppController: NSObject, NSMenuDelegate {
             buildDeviceList()
         case .connecting:
             if panel != nil { return }
-            let item = NSMenuItem(title: "Connecting...", action: nil, keyEquivalent: "")
+            let item = NSMenuItem(title: L("Connecting..."), action: nil, keyEquivalent: "")
             item.isEnabled = false
             menu.addItem(item)
             // Pairing stays here until the Apple TV shows its PIN – this is the way out if it never does.
-            menu.addItem(createActionItem(title: "Cancel") { [weak self] in
+            menu.addItem(createActionItem(title: L("Cancel")) { [weak self] in
                 self?.manager.disconnect()
             })
         case .localNetworkDenied:
@@ -358,10 +439,10 @@ final class AppController: NSObject, NSMenuDelegate {
                 menu.addItem(item)
             }
             menu.addItem(NSMenuItem.separator())
-            menu.addItem(createActionItem(title: "Open Privacy & Security...", symbolName: "hand.raised") {
+            menu.addItem(createActionItem(title: L("Open Privacy & Security..."), symbolName: "hand.raised") {
                 SystemSettingsPane.privacySecurity.open()
             })
-            menu.addItem(createActionItem(title: "Cancel") { [weak self] in
+            menu.addItem(createActionItem(title: L("Cancel")) { [weak self] in
                 self?.manager.disconnect()
             })
         case .pairing:
@@ -375,7 +456,7 @@ final class AppController: NSObject, NSMenuDelegate {
             errorItem.isEnabled = false
             menu.addItem(errorItem)
             menu.addItem(NSMenuItem.separator())
-            let dismissItem = createActionItem(title: "Dismiss") { [weak self] in
+            let dismissItem = createActionItem(title: L("Dismiss")) { [weak self] in
                 self?.manager.disconnect()
             }
             menu.addItem(dismissItem)
@@ -395,7 +476,7 @@ final class AppController: NSObject, NSMenuDelegate {
             }
             #endif
             let loginItem = createCheckboxItem(
-                title: "Launch at login",
+                title: L("Launch at login"),
                 isOn: SMAppService.mainApp.status == .enabled
             ) {
                 do {
@@ -409,16 +490,16 @@ final class AppController: NSObject, NSMenuDelegate {
                 }
             }
             menu.addItem(loginItem)
-            menu.addItem(createCheckboxItem(title: "Show in Dock", isOn: DockIcon.isOn) {
+            menu.addItem(createCheckboxItem(title: L("Show in Dock"), isOn: DockIcon.isOn) {
                 DockIcon.set(!DockIcon.isOn)
             })
             #if !APPSTORE
-            let updateItem = createActionItem(title: "Check for updates...", symbolName: "arrow.triangle.2.circlepath") {
+            let updateItem = createActionItem(title: L("Check for updates..."), symbolName: "arrow.triangle.2.circlepath") {
                 UpdateChecker.check()
             }
             menu.addItem(updateItem)
             #endif
-            let quitItem = createActionItem(title: "Quit", symbolName: "power") {
+            let quitItem = createActionItem(title: L("Quit"), symbolName: "power") {
                 NSApplication.shared.terminate(nil)
             }
             menu.addItem(quitItem)
@@ -428,7 +509,7 @@ final class AppController: NSObject, NSMenuDelegate {
     private func buildDeviceList() {
         hasPairedDevice = false
         if manager.discoveredDevices.isEmpty {
-            let scanning = NSMenuItem(title: "Scanning for devices...", action: nil, keyEquivalent: "")
+            let scanning = NSMenuItem(title: L("Scanning for devices..."), action: nil, keyEquivalent: "")
             scanning.isEnabled = false
             menu.addItem(scanning)
         } else {
@@ -612,7 +693,7 @@ final class AppController: NSObject, NSMenuDelegate {
         hostingView.translatesAutoresizingMaskIntoConstraints = false
 
         // Vibrancy view as the contentView itself
-        let cornerRadius: CGFloat = 16
+        let cornerRadius: CGFloat = RemoteMetrics.windowCorner
         let edgeLength = 2.0 * cornerRadius + 1.0
         let maskImage = NSImage(size: NSSize(width: edgeLength, height: edgeLength), flipped: false) { rect in
             let bezierPath = NSBezierPath(roundedRect: rect, xRadius: cornerRadius, yRadius: cornerRadius)
@@ -623,8 +704,9 @@ final class AppController: NSObject, NSMenuDelegate {
         maskImage.capInsets = NSEdgeInsets(top: cornerRadius, left: cornerRadius, bottom: cornerRadius, right: cornerRadius)
         maskImage.resizingMode = .stretch
         
-        let vibrancy = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: 176, height: 400))
-        vibrancy.material = .menu
+        let vibrancy = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: RemoteMetrics.width, height: RemoteMetrics.height))
+        vibrancy.material = .hudWindow
+        vibrancy.appearance = NSAppearance(named: .darkAqua)
         vibrancy.state = .active
         vibrancy.maskImage = maskImage
         vibrancy.addSubview(hostingView)
@@ -637,7 +719,7 @@ final class AppController: NSObject, NSMenuDelegate {
         ])
 
         let panel = KeyablePanel(
-            contentRect: NSRect(x: 0, y: 0, width: 176, height: 400),
+            contentRect: NSRect(x: 0, y: 0, width: RemoteMetrics.width, height: RemoteMetrics.height),
             styleMask: [.nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -654,7 +736,8 @@ final class AppController: NSObject, NSMenuDelegate {
             panel.styleMask.remove(.nonactivatingPanel)
             panel.syncActivationBehavior()
         }
-        panel.isMovableByWindowBackground = true
+        // The touch area takes drags as swipes, and the window belongs under the menu bar icon.
+        panel.isMovableByWindowBackground = false
         panel.isOpaque = false
         panel.backgroundColor = .clear
         panel.isReleasedWhenClosed = false
@@ -667,27 +750,30 @@ final class AppController: NSObject, NSMenuDelegate {
         // Position after makeKeyAndOrderFront — AppKit constrains the
         // frame during ordering for .statusBar level panels, so we must
         // set the origin after the window is on screen.
-        if let origin = savedPanelOrigin(panelHeight: panel.frame.height), isPointOnScreen(origin, panelSize: panel.frame.size) {
-            log.info("showPanel: using saved origin (\(origin.x), \(origin.y))")
+        panel.setContentSize(NSSize(width: RemoteMetrics.width, height: RemoteMetrics.height))
+        let iconWindow = statusItem.button?.window
+        if !isIconHidden, let buttonFrame = iconWindow?.frame {
+            // Under the icon, pulled back inside the screen when the icon sits near an edge.
+            let origin = PanelPlacement.origin(
+                below: buttonFrame,
+                panelSize: panel.frame.size,
+                visibleFrame: (iconWindow?.screen ?? NSScreen.main)?.visibleFrame)
+            log.info("showPanel: under the menu bar icon (\(origin.x), \(origin.y))")
             panel.setFrameOrigin(origin)
-        } else if !isIconHidden, let buttonFrame = statusItem.button?.window?.frame {
-            let x = buttonFrame.midX - 88
-            let y = buttonFrame.minY - panel.frame.height
-            log.info("showPanel: using status bar fallback (\(x), \(y))")
-            panel.setFrameOrigin(NSPoint(x: x, y: y))
         } else if let screen = NSScreen.main {
             // The icon is hidden (notch, or turned off in System Settings → Menu Bar).
             let topLeft = MenuBarIconVisibility.fallbackTopLeft(visibleFrame: screen.visibleFrame, width: panel.frame.width)
             log.info("showPanel: icon hidden, using top centre (\(topLeft.x), \(topLeft.y))")
             panel.setFrameOrigin(NSPoint(x: topLeft.x, y: topLeft.y - panel.frame.height))
         } else {
-            log.warning("showPanel: no saved origin and no status bar button frame")
+            log.warning("showPanel: no status bar button frame")
         }
 
         self.panel = panel
         if let deviceID = manager.connectedDeviceID { remoteWindow.opened(for: deviceID) }
         installKeyboardMonitor()
         installClickOutsideMonitor()
+        updateInputCapture()
 
         // Observe "Always on top" toggle changes while panel is open
         alwaysOnTopObserver = NotificationCenter.default.addObserver(
@@ -696,6 +782,7 @@ final class AppController: NSObject, NSMenuDelegate {
             queue: .main
         ) { [weak self] _ in
             guard let self, let panel = self.panel else { return }
+            self.updateInputCapture()
             let onTop = UserDefaults.standard.object(forKey: "alwaysOnTop") as? Bool ?? true
             panel.isFloatingPanel = onTop
             panel.level = onTop ? .statusBar : .normal
@@ -727,6 +814,10 @@ final class AppController: NSObject, NSMenuDelegate {
     }
 
     private func dismissPanel() {
+        #if DEBUG
+        // The layout preview has no connection to lose.
+        if Self.previewsLayout { return }
+        #endif
         removeKeyboardMonitor()
         removeClickOutsideMonitor()
         if let observer = alwaysOnTopObserver {
@@ -737,6 +828,7 @@ final class AppController: NSObject, NSMenuDelegate {
         panel?.close()
         panel = nil
         remoteWindow.closed()
+        updateInputCapture()
     }
 
     private func savePanelPosition() {
@@ -787,7 +879,11 @@ final class AppController: NSObject, NSMenuDelegate {
         removeKeyboardMonitor()
         keyboardMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .keyUp]) { [weak self] event in
             // Only keys typed into the remote itself – not into the shortcuts window or Settings.
-            guard let self, let panel = self.panel, panel.isVisible, event.window === panel else { return event }
+            guard let self, let panel = self.panel, panel.isVisible, event.window === panel,
+                  panel.isKeyWindow else { return event }
+            // Not connected (yet, or any more): the keys do nothing on the Apple TV, so leave them alone –
+            // except ⌘W, which closes the remote in any state.
+            if !self.inputCapture.capturesKeys, RemoteShortcut.match(event) != .close { return event }
             let handled = event.type == .keyUp ? self.handleRemoteKeyUp(event) : self.handleRemoteKeyDown(event)
             return handled ? nil : event
         }
@@ -959,25 +1055,44 @@ private final class ArrowCursorHostingView<Content: View>: NSHostingView<Content
     }
 }
 
-struct PanelMenuButton: View {
+struct PanelMenuButton<Label: View>: View {
     let deviceID: String
+    /// The iPhone-style main screen has no Apps tab and no artwork: leave their switches out.
+    var compact = false
+    var onType: (() -> Void)?
+    var onClose: (() -> Void)?
     let onUnpair: () -> Void
+    @ViewBuilder var label: () -> Label
     @AppStorage("alwaysOnTop") private var alwaysOnTop = true
-    @AppStorage(CloseOnClickOutside.key) private var closeOnClickOutside = false
+    @AppStorage(CloseOnClickOutside.key) private var closeOnClickOutside = true
     @AppStorage("showAppsSearch") private var showAppsSearch = false
     @AppStorage("showShortcutHints") private var showShortcutHints = false
     @AppStorage("showArtwork") private var showArtwork = true
+    @AppStorage(InputCapture.mediaKeysKey) private var captureMediaKeys = true
     @State private var showingHotkeyRecorder = false
     @State private var currentHotkey: ShortcutKeys?
 
     var body: some View {
         Menu {
-            Toggle("Always on top", isOn: $alwaysOnTop)
-            Toggle("Close when clicking outside", isOn: $closeOnClickOutside)
-            Toggle("Show app search", isOn: $showAppsSearch)
-                .keyboardShortcut("f", modifiers: .command)
-            Toggle("Show artwork", isOn: $showArtwork)
-            Divider()
+            if !compact {
+                // On the Mac layout the pin button does both.
+                Toggle("Always on top", isOn: $alwaysOnTop)
+                Toggle("Close when clicking outside", isOn: $closeOnClickOutside)
+                Toggle("Show app search", isOn: $showAppsSearch)
+                    .keyboardShortcut("f", modifiers: .command)
+                Toggle("Show artwork", isOn: $showArtwork)
+                Divider()
+            } else {
+                Toggle("Show app search", isOn: $showAppsSearch)
+            }
+            if let onType {
+                Button("Type on Apple TV…", action: onType)
+            }
+            Toggle("Mac media keys control Apple TV", isOn: $captureMediaKeys)
+            if captureMediaKeys, !MediaKeyTap.hasAccess {
+                // Holding a media key back from macOS needs Accessibility access.
+                Button("Allow media keys…") { MediaKeyTap.requestAccess() }
+            }
             Toggle("Show shortcut hints", isOn: $showShortcutHints)
             Button("Keyboard shortcuts…") {
                 ShortcutsWindow.show(beside: NSApp.keyWindow)
@@ -993,16 +1108,12 @@ struct PanelMenuButton: View {
                 }
             }
             Divider()
+            if let onClose {
+                Button("Close remote", action: onClose)
+            }
             Button("Unpair", role: .destructive, action: onUnpair)
         } label: {
-            ZStack {
-                Circle()
-                    .fill(Color.secondary.opacity(0.15))
-                    .frame(width: 20, height: 20)
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(.secondary)
-            }
+            label()
         }
         .buttonStyle(.plain)
         .menuStyle(.borderlessButton)
@@ -1021,9 +1132,23 @@ struct PanelMenuButton: View {
 
     private var hotkeyButtonTitle: String {
         if let keys = currentHotkey {
-            return "Change hotkey (\(keys.displayString))"
+            return String(format: L("Change hotkey (%@)"), keys.displayString)
         }
-        return "Assign hotkey..."
+        return L("Assign hotkey...")
+    }
+}
+
+/// The ⋯ label of the original Itsytv header.
+struct PanelMenuEllipsisLabel: View {
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(Color.secondary.opacity(0.15))
+                .frame(width: 20, height: 20)
+            Image(systemName: "ellipsis")
+                .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(.secondary)
+        }
     }
 }
 
@@ -1080,7 +1205,7 @@ struct ShortcutRecorderView: View {
         if let keys = recordedKeys {
             return keys.displayString
         }
-        return isRecording ? "Press keys..." : "None"
+        return isRecording ? L("Press keys...") : L("None")
     }
 }
 
@@ -1179,16 +1304,22 @@ struct PanelContentView: View {
         VStack(spacing: 0) {
             switch manager.connectionStatus {
             case .connecting, .connected:
-                RemoteControlView()
+                RemoteScreenView()
             case .localNetworkDenied:
                 LocalNetworkDeniedView()
             case .error(let message):
                 ErrorView(message: message)
             default:
+                #if DEBUG
+                // Layout preview without an Apple TV (see `AppController.previewsLayout`).
+                if AppController.previewsLayout { RemoteScreenView() }
+                #endif
                 EmptyView()
             }
         }
-        .frame(width: 176)
+        .frame(width: RemoteMetrics.width, height: RemoteMetrics.height)
+        .background(Color.black.opacity(0.92))
+        .environment(\.colorScheme, .dark)
     }
 }
 
@@ -1197,7 +1328,14 @@ struct PanelContentView: View {
 extension AppController: NSWindowDelegate {
     func windowDidResignKey(_ notification: Notification) {
         // Key-up goes to whichever window is key now – let go of the button.
-        if (notification.object as? NSPanel) === panel { releaseHeldKey(reason: "panel lost focus") }
+        if (notification.object as? NSPanel) === panel {
+            releaseHeldKey(reason: "panel lost focus")
+            updateInputCapture()
+        }
+    }
+
+    func windowDidBecomeKey(_ notification: Notification) {
+        if (notification.object as? NSPanel) === panel { updateInputCapture() }
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -1209,6 +1347,7 @@ extension AppController: NSWindowDelegate {
             }
             panel = nil
             remoteWindow.closed()
+            updateInputCapture()
         }
     }
 }
@@ -1228,7 +1367,7 @@ final class PairingMenuItem: NSMenuItem {
 
     init(manager: AppleTVManager) {
         self.manager = manager
-        super.init(title: "Pairing", action: nil, keyEquivalent: "")
+        super.init(title: L("Pairing"), action: nil, keyEquivalent: "")
         self.view = buildView()
     }
 
@@ -1265,7 +1404,7 @@ final class PairingMenuItem: NSMenuItem {
 
         // Title
         let titleY = totalHeight - topPadding - titleHeight
-        let title = NSTextField(labelWithString: "Enter PIN from your Apple TV")
+        let title = NSTextField(labelWithString: L("Enter PIN from your Apple TV"))
         title.frame = NSRect(x: padding, y: titleY, width: width - padding * 2 - closeButtonSize - DS.Spacing.sm, height: titleHeight)
         title.font = DS.Typography.labelMedium
         title.textColor = DS.Colors.foreground
@@ -1338,7 +1477,7 @@ final class PairingMenuItem: NSMenuItem {
 
     /// Lock the PIN while the Apple TV verifies it, which can take a while.
     private func showSubmitted() {
-        titleLabel?.stringValue = "Pairing with Apple TV…"
+        titleLabel?.stringValue = L("Pairing with Apple TV…")
         digitBoxes.forEach { $0.alphaValue = 0.3 }
         spinner?.startAnimation(nil)
     }

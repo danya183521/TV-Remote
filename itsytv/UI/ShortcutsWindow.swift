@@ -22,7 +22,7 @@ enum ShortcutsWindow {
             backing: .buffered,
             defer: false
         )
-        window.title = "Keyboard shortcuts"
+        window.title = L("Keyboard shortcuts")
         window.contentView = hostingView
         window.setContentSize(hostingView.fittingSize)
         window.isReleasedWhenClosed = false

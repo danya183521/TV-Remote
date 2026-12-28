@@ -16,6 +16,7 @@ struct itsytvApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     static private(set) weak var shared: AppDelegate?
+    static let upstreamBundleID = "com.itsytv.app"
 
     let manager = AppleTVManager()
     let iconLoader = AppIconLoader()
@@ -26,8 +27,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ItsytvCoreLog.verbose = true
         #endif
         Self.shared = self
+        // A local build lives next to an installed Itsytv: its own pairings, no shared Keychain items.
+        if let bundleID = Bundle.main.bundleIdentifier, bundleID != AppDelegate.upstreamBundleID {
+            KeychainStorage.configure(service: "\(bundleID).credentials")
+        }
+        #if DEBUG
+        // The layout preview touches no real pairing, so it never asks for Keychain access.
+        if AppController.previewsLayout { KeychainStorage.configure(service: "local.tvremote.preview") }
+        #endif
         if DockIcon.isOn { DockIcon.apply() }
         appController = AppController(manager: manager, iconLoader: iconLoader)
+        #if DEBUG
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            self?.appController?.showLayoutPreview()
+        }
+        #endif
         #if !APPSTORE
         _ = UpdateChecker.shared
         #endif

@@ -1,5 +1,18 @@
 # Changelog
 
+## TV Remote 1.0.0
+
+TV Remote is a fork of Itsytv 2.0.0. Everything below this entry is Itsytv's own history.
+
+- A main screen modelled on the Apple TV Remote of iOS 26: Mute, the Apple TV's name and Power on top, a large touch area, Play/Pause, Back and TV, with Liquid Glass on macOS 26
+- The touch area streams drags and two-finger swipes to the Apple TV as a continuous touch; click to select, click and hold for options
+- Volume as a minus / plus control that repeats while held, a keyboard button, the apps grid and a pin in a row at the bottom
+- The window opens under the menu bar icon and closes like a menu; pinned, it stays on top
+- ⏮ ⏯ ⏭ and the volume keys control the Apple TV while the remote has the keyboard, and nothing on the Mac (needs Accessibility access; off without it)
+- A text field on the Apple TV takes the Mac's keyboard by itself
+- Russian localisation
+- Its own bundle identifier, preferences and Keychain service, so it runs next to Itsytv
+
 ## 2.0.0
 
 - The Apple TV in the room you're in – with two or more paired, clicking the menu bar icon or opening Itsytv again opens the nearest one, found by the Bluetooth signal Apple TVs send. An arrow marks it in the list. When none is clearly nearer, the last one used opens, as before; hotkeys, Shortcuts and AppleScript still open the Apple TV they name. macOS asks for Bluetooth once, when you open the remote (thanks Anders for the request)

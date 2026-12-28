@@ -17,9 +17,10 @@ final class CloseOnClickOutsideTests: XCTestCase {
 
     private func option() -> CloseOnClickOutside { CloseOnClickOutside(defaults: defaults) }
 
-    func testItIsOffByDefault() {
-        XCTAssertFalse(option().isOn)
-        XCTAssertFalse(option().closes(remoteOnCurrentDesktop: true))
+    func testItIsOnByDefault() {
+        XCTAssertTrue(option().isOn)
+        XCTAssertTrue(option().closes(remoteOnCurrentDesktop: true))
+        XCTAssertFalse(option().closes(remoteOnCurrentDesktop: false))
     }
 
     func testWhenOnAClickOutsideClosesTheRemoteOnThisDesktop() {

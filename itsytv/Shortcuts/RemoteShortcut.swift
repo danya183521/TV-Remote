@@ -43,20 +43,20 @@ enum RemoteShortcut: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .up: "Up"
-        case .down: "Down"
-        case .left: "Left"
-        case .right: "Right"
-        case .select: "Select"
-        case .back: "Back"
-        case .home: "TV / Home"
-        case .playPause: "Play / Pause"
-        case .volumeUp: "Volume up"
-        case .volumeDown: "Volume down"
-        case .mute: "Mute"
-        case .keyboard: "Type on Apple TV"
-        case .appSearch: "Search apps"
-        case .close: "Close remote"
+        case .up: NSLocalizedString("Up", comment: "")
+        case .down: NSLocalizedString("Down", comment: "")
+        case .left: NSLocalizedString("Left", comment: "")
+        case .right: NSLocalizedString("Right", comment: "")
+        case .select: NSLocalizedString("Select", comment: "")
+        case .back: NSLocalizedString("Back", comment: "")
+        case .home: NSLocalizedString("TV / Home", comment: "")
+        case .playPause: NSLocalizedString("Play / Pause", comment: "")
+        case .volumeUp: NSLocalizedString("Volume up", comment: "")
+        case .volumeDown: NSLocalizedString("Volume down", comment: "")
+        case .mute: NSLocalizedString("Mute", comment: "")
+        case .keyboard: NSLocalizedString("Type on Apple TV", comment: "")
+        case .appSearch: NSLocalizedString("Search apps", comment: "")
+        case .close: NSLocalizedString("Close remote", comment: "")
         }
     }
 

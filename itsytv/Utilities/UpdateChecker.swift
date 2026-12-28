@@ -23,7 +23,8 @@ final class UpdateChecker: NSObject, ObservableObject, SPUStandardUserDriverDele
     private override init() {
         super.init()
         controller = SPUStandardUpdaterController(
-            startingUpdater: true,
+            // Itsytv's update feed would replace a local build with the upstream release.
+            startingUpdater: Bundle.main.bundleIdentifier == AppDelegate.upstreamBundleID,
             updaterDelegate: nil,
             userDriverDelegate: self
         )

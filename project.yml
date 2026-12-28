@@ -17,13 +17,16 @@ settings:
   base:
     SWIFT_VERSION: "5.10"
     MACOSX_DEPLOYMENT_TARGET: "14.0"
-    DEVELOPMENT_TEAM: R892A93W42
-    CODE_SIGN_STYLE: Automatic
-    CODE_SIGN_IDENTITY: "Apple Development"
+    # Signed to run locally, so the project builds from a clean clone without an Apple developer
+    # account. Pass CODE_SIGN_IDENTITY="Apple Development: …" (see README) to keep Keychain
+    # access to the saved pairing across rebuilds.
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
 
 packages:
   ItsytvCore:
-    path: ../itsytv-core
+    path: Packages/itsytv-core
   # Exact: `from:` floated to 2.11.0 once the pin fell out of Package.resolved. Move on purpose.
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle
@@ -71,12 +74,14 @@ targetTemplates:
           - itsytv-direct.entitlements
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.itsytv.app
-        PRODUCT_NAME: Itsytv
+        # TV Remote lives next to an installed Itsytv (com.itsytv.app): its own preferences,
+        # Keychain service and privacy permissions. See AppDelegate.upstreamBundleID.
+        PRODUCT_BUNDLE_IDENTIFIER: local.tvremote.app
+        PRODUCT_NAME: TV Remote
         GENERATE_INFOPLIST_FILE: false
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: "2.0.0"
-        CURRENT_PROJECT_VERSION: "200001"
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
         ENABLE_HARDENED_RUNTIME: true
 
 targets:
