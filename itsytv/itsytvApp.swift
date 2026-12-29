@@ -35,8 +35,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The layout preview touches no real pairing, so it never asks for Keychain access.
         if AppController.previewsLayout { KeychainStorage.configure(service: "local.tvremote.preview") }
         #endif
-        if DockIcon.isOn { DockIcon.apply() }
-        appController = AppController(manager: manager, iconLoader: iconLoader)
+        // Always: a relaunch by macOS can otherwise bring the app back with the policy it had before.
+        DockIcon.apply()
+        appController = AppController(manager: manager, iconLoader: iconLoader, supportDirectory: Self.supportDirectory)
         #if DEBUG
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             self?.appController?.showLayoutPreview()
@@ -50,6 +51,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
             self?.greet()
         }
+    }
+
+    /// Where the layouts and the list of apps are kept.
+    private static var supportDirectory: URL {
+        #if DEBUG
+        // Every layout preview starts from the standard layouts.
+        if AppController.previewsLayout {
+            return FileManager.default.temporaryDirectory.appendingPathComponent("preview-\(ProcessInfo.processInfo.processIdentifier)")
+        }
+        #endif
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return base.appendingPathComponent(Bundle.main.bundleIdentifier ?? "TV Remote")
     }
 
     /// The welcome or (direct build) the iPhone app promo, as `LaunchGreeting` decides.
@@ -80,6 +94,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         appController?.handleReopen()
         return false
+    }
+
+    /// Quitting with changes in the layout editor asks about them first.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let appController, appController.hasUnsavedLayouts else { return .terminateNow }
+        // The answer to the sheet comes later, from the event loop.
+        let asked = appController.askAboutUnsavedLayouts { sender.reply(toApplicationShouldTerminate: $0) }
+        return asked ? .terminateLater : .terminateCancel
     }
 
     func applicationWillTerminate(_ notification: Notification) {

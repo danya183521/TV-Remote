@@ -1,39 +1,25 @@
 import SwiftUI
 import ItsytvCore
 
-/// Sizes of the main screen. The order and the look of the controls follow the Apple TV Remote of
-/// iOS 26, and so does the window's 260 : 487 shape, enlarged to 340 pt. Below the
-/// main buttons come a volume control and a row of tools, as a Control Center module would have them.
+/// Fixed measures of the remote's controls. Where the controls go is up to the layout (`RemoteLayout`);
+/// Classic is the approved 340 × 637 remote, whose order and look follow the Apple TV Remote of iOS 26.
 enum RemoteMetrics {
-    static let width: CGFloat = 340
-    static let height: CGFloat = 637
     static let windowCorner: CGFloat = 28
-
-    static let margin: CGFloat = 16
-    static let topButton: CGFloat = 38
-    static let topGap: CGFloat = 10
-    static let touchTopGap: CGFloat = 12
     static let touchCorner: CGFloat = 26
-    static let touchBottomGap: CGFloat = 10
-    static let sideButton: CGFloat = 60
-    static let backButton: CGFloat = 88
-    static let bottomGap: CGFloat = 14
-    static let rowGap: CGFloat = 12
-    static let volumeHeight: CGFloat = 38
-    static let toolHeight: CGFloat = 36
-    static let toolGap: CGFloat = 10
     /// The skip icons sit inside the touch area, this far above its bottom edge.
     static let mediaRowInset: CGFloat = 12
     static let mediaIcon: CGFloat = 30
+    /// The height of a tool in Classic: its icon and those of other capsules are sized from it.
+    static let toolHeight: CGFloat = 36
 
     static let press = Animation.spring(response: 0.22, dampingFraction: 0.7)
     static let swap = Animation.spring(response: 0.32, dampingFraction: 0.86)
 }
 
-/// The remote's main screen, top to bottom: Mute, the Apple TV's name and Power; the touch area;
-/// Play/Pause, Back and TV; volume; keyboard, apps, pin and settings.
+/// The remote's main screen: the elements of a layout, and over the touch area the text field and the apps.
 struct RemoteScreenView: View {
     @Environment(AppleTVManager.self) private var manager
+    let layout: RemoteLayout
     @State private var showingKeyboard = false
     @State private var showingApps = false
     @State private var keyboardText = ""
@@ -51,22 +37,31 @@ struct RemoteScreenView: View {
         return manager.connectionStatus == .connected
     }
 
-    private var isPinned: Bool { !closeOnClickOutside }
+    private var context: RemoteElementContext {
+        RemoteElementContext(
+            isInteractive: true, isConnected: isConnected,
+            isTouchEnabled: isConnected && !showingKeyboard && !showingApps,
+            showingKeyboard: showingKeyboard, showingApps: showingApps, isPinned: !closeOnClickOutside,
+            // With no Settings button in the layout its menu moves into the Apple TV's.
+            deviceMenuHasSettings: !layout.items.contains { $0.kind == .button(.settings) },
+            perform: perform)
+    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            topRow
-            centre
-                .padding(.top, RemoteMetrics.touchTopGap)
-                .padding(.bottom, RemoteMetrics.touchBottomGap)
-            mainRow
-            VolumeStepper()
-                .padding(.top, RemoteMetrics.rowGap)
-                .remoteDimmed(!isConnected)
-            toolRow
-                .padding(.top, RemoteMetrics.rowGap)
+        let frames = layout.frames()
+        ZStack(alignment: .topLeading) {
+            ForEach(layout.items) { item in
+                if let frame = frames[item.id] {
+                    RemoteElementView(item: item, size: frame.size, context: context)
+                        .opacity(isCovered(item, frames: frames) ? 0 : 1)
+                        .allowsHitTesting(!isCovered(item, frames: frames))
+                        .placed(in: frame)
+                }
+            }
+            appsOverlay
+            keyboardOverlay
         }
-        .padding(RemoteMetrics.margin)
+        .frame(width: layout.width, height: layout.height, alignment: .topLeading)
         .onChange(of: manager.keyboardToggleCounter) { _, _ in toggleKeyboard() }
         // A text field on the Apple TV takes the Mac's keyboard, and gives it back when it goes away.
         .onChange(of: manager.keyboardFocused) { _, focused in
@@ -87,137 +82,68 @@ struct RemoteScreenView: View {
                 showingApps = false
             }
         }
+        #if DEBUG
+        .onAppear { if ProcessInfo.processInfo.environment["ITSYTV_PREVIEW_APPS"] == "1" { showingApps = true } }
+        #endif
     }
 
-    // MARK: Top row
+    // MARK: Over the touch area
 
-    private var topRow: some View {
-        HStack(spacing: RemoteMetrics.topGap) {
-            RemoteGlassButton(symbol: "speaker.slash", size: RemoteMetrics.topButton, symbolScale: 0.36,
-                              feedbackButton: .siri, title: "Mute", shortcut: .mute) { action in
-                guard action == .click else { return }
-                manager.toggleMute()
-            }
-            .remoteDimmed(!isConnected)
-
-            // Always live, also while connecting: another Apple TV, or closing the remote.
-            devicePill
-
-            RemoteGlassButton(symbol: "power", size: RemoteMetrics.topButton, symbolScale: 0.40,
-                              feedbackButton: .pageDown, title: "Power") { action in
-                // As in Itsytv: a click opens the Apple TV's power / Control Center sheet, a hold
-                // keeps the button down for a second.
-                manager.pressButton(.pageDown, action: action == .hold ? .hold : .click)
-            }
-            .remoteDimmed(!isConnected)
-        }
-        .frame(height: RemoteMetrics.topButton)
+    private var touchFrame: CGRect {
+        layout.items.first { $0.kind == .touchpad }.flatMap { layout.frames()[$0.id] } ?? contentFrame
     }
 
-    /// The paired Apple TVs on the network, to switch the open remote to another one.
-    private var devicePill: some View {
-        Menu {
-            ForEach(manager.discoveredDevices.filter { KeychainStorage.load(for: $0.id) != nil }, id: \.id) { device in
-                Button {
-                    guard device.id != manager.connectedDeviceID else { return }
-                    AppDelegate.shared?.appController?.openRemote(for: device.id)
-                } label: {
-                    if device.id == manager.connectedDeviceID {
-                        Label(device.name, systemImage: "checkmark")
-                    } else {
-                        Text(device.name)
-                    }
-                }
-            }
-            Divider()
-            Button("Close remote") { manager.disconnect() }
-        } label: {
-            HStack(spacing: 5) {
-                if isConnected {
-                    Image(systemName: "appletv.fill")
-                } else {
-                    ProgressView()
-                        .controlSize(.mini)
-                }
-                Text(manager.connectedDeviceName ?? "Apple TV")
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-            }
-            .foregroundStyle(.white)
-            .padding(.leading, 10)
-            .padding(.trailing, 18)
-            .frame(maxWidth: .infinity, minHeight: RemoteMetrics.topButton, maxHeight: RemoteMetrics.topButton)
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .menuStyle(.borderlessButton)
-        .menuIndicator(.hidden)
-        .font(.system(size: 13, weight: .medium))
-        .frame(maxWidth: .infinity)
-        .frame(height: RemoteMetrics.topButton)
-        // The menu draws its own label, so the chevron of Apple's pill sits on top of it.
-        .overlay(alignment: .trailing) {
-            Image(systemName: "chevron.right")
-                .font(.system(size: 8, weight: .semibold))
-                .foregroundStyle(.white.opacity(0.4))
-                .padding(.trailing, 12)
-                .allowsHitTesting(false)
-        }
-        .modifier(GlassSurface(shape: Capsule(), fill: 0.04))
-        .help(L(isConnected ? "Choose an Apple TV" : "Connecting…"))
+    private var contentFrame: CGRect {
+        CGRect(origin: .zero, size: layout.size).insetBy(dx: RemoteLayout.margin, dy: RemoteLayout.margin)
     }
 
-    // MARK: Centre: touch area or apps
+    /// A small touch area has no room for the apps: they take the whole remote then.
+    private var appsCoverEverything: Bool { touchFrame.width < 200 || touchFrame.height < 190 }
 
-    private var centre: some View {
-        let shape = RoundedRectangle(cornerRadius: RemoteMetrics.touchCorner, style: .continuous)
-        return ZStack {
-            TouchSurface(isEnabled: isConnected && !showingKeyboard && !showingApps)
-                .overlay(alignment: .bottom) { mediaRow }
-                .opacity(showingApps ? 0 : 1)
-                .allowsHitTesting(!showingApps)
+    private var appsFrame: CGRect { appsCoverEverything ? contentFrame : touchFrame }
 
-            if showingApps {
-                AppGridView(searchText: $appSearchText)
-                    .padding(.top, 14)
-                    .background(Color(white: 0.11))
-                    .transition(.opacity.combined(with: .scale(scale: 0.97)))
-            }
-        }
-        .clipShape(shape)
-        .overlay(alignment: .top) {
-            if showingKeyboard {
-                keyboardField
-                    .padding(10)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-            }
-        }
-        .clipShape(shape)
-        .remoteDimmed(!isConnected)
+    private func isCovered(_ item: RemoteItem, frames: [String: CGRect]) -> Bool {
+        showingApps && (appsCoverEverything || item.kind == .touchpad)
     }
 
-    /// Skip back / forward 10 seconds, drawn only while the app that is playing accepts them.
     @ViewBuilder
-    private var mediaRow: some View {
-        let mrp = manager.mrpManager
-        let back = mrp.supportedCommands.contains(.skipBackward)
-        let forward = mrp.supportedCommands.contains(.skipForward)
-        if isConnected, back || forward {
-            HStack {
-                if back {
-                    RemotePlainButton(symbol: "gobackward.10", title: "Back 10 seconds") {
-                        mrp.sendSkip(.skipBackward, interval: 10)
+    private var appsOverlay: some View {
+        if showingApps {
+            let shape = RoundedRectangle(cornerRadius: RemoteMetrics.touchCorner, style: .continuous)
+            VStack(spacing: 0) {
+                if appsCoverEverything || !layout.items.contains(where: { $0.kind == .button(.apps) }) {
+                    HStack {
+                        Text("Apps").font(.system(size: 13, weight: .semibold))
+                        Spacer()
+                        Button { toggleApps() } label: {
+                            Image(systemName: "xmark.circle.fill").font(.system(size: 16)).foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .help("Close")
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
                 }
-                Spacer()
-                if forward {
-                    RemotePlainButton(symbol: "goforward.10", title: "Forward 10 seconds") {
-                        mrp.sendSkip(.skipForward, interval: 10)
-                    }
-                }
+                AppGridView(searchText: $appSearchText)
             }
-            .padding(.horizontal, 14)
-            .padding(.bottom, RemoteMetrics.mediaRowInset)
+            .padding(.top, 14)
+            .background(Color(white: 0.11))
+            .clipShape(shape)
+            .remoteDimmed(!isConnected)
+            .placed(in: appsFrame)
+            .transition(.opacity.combined(with: .scale(scale: 0.97)))
+        }
+    }
+
+    @ViewBuilder
+    private var keyboardOverlay: some View {
+        if showingKeyboard {
+            let area = touchFrame.width >= 180 ? touchFrame : contentFrame
+            keyboardField
+                .padding(10)
+                .frame(width: area.width)
+                .offset(x: area.minX, y: area.minY)
+                .transition(.move(edge: .top).combined(with: .opacity))
         }
     }
 
@@ -272,151 +198,62 @@ struct RemoteScreenView: View {
         if showingApps, manager.installedApps.isEmpty { manager.fetchApps() }
     }
 
-    // MARK: Main buttons
+    // MARK: Commands
 
-    private var mainRow: some View {
-        HStack(spacing: RemoteMetrics.bottomGap) {
-            RemoteGlassButton(symbol: "playpause.fill", size: RemoteMetrics.sideButton, symbolScale: 0.30,
-                              feedbackButton: .playPause, title: "Play / Pause", shortcut: .playPause) { action in
-                manager.pressButton(.playPause, action: action)
-            }
-            RemoteGlassButton(symbol: "chevron.left", size: RemoteMetrics.backButton, symbolScale: 0.34,
-                              feedbackButton: .menu, title: "Back – hold for the Home Screen", shortcut: .back) { action in
-                // Apple's remote: touch and hold Back returns to the Home Screen.
-                if action == .hold {
-                    manager.pressButton(.home)
-                } else {
-                    manager.pressButton(.menu, action: action)
-                }
-            }
-            RemoteGlassButton(symbol: "tv", size: RemoteMetrics.sideButton, symbolScale: 0.33,
-                              feedbackButton: .home, title: "TV – hold for Control Center", shortcut: .home) { action in
-                manager.pressButton(.home, action: action)
-            }
+    /// The only place where a control of the remote turns into a command to the Apple TV.
+    private func perform(_ action: RemoteAction) {
+        switch action {
+        case .key(let key, let held): manager.pressButton(key.companionButton, action: held ? .hold : .click)
+        case .mute: manager.toggleMute()
+        case .nextTrack: manager.mrpManager.sendCommand(.nextTrack)
+        case .previousTrack: manager.mrpManager.sendCommand(.previousTrack)
+        case .skip(let seconds):
+            manager.mrpManager.sendSkip(seconds < 0 ? .skipBackward : .skipForward, interval: Float(abs(seconds)))
+        case .seek(let position): manager.mrpManager.seekToPosition(position)
+        case .toggleKeyboard: toggleKeyboard()
+        case .toggleApps: toggleApps()
+        case .togglePin: withAnimation(RemoteMetrics.press) { closeOnClickOutside.toggle() }
+        case .launchApp(let bundleID): manager.launchApp(bundleID: bundleID)
         }
-        .frame(height: RemoteMetrics.backButton)
-        .remoteDimmed(!isConnected)
-    }
-
-    // MARK: Tools
-
-    private var toolRow: some View {
-        HStack(spacing: RemoteMetrics.toolGap) {
-            RemoteToolButton(symbol: "keyboard", title: "Type on Apple TV", isOn: showingKeyboard, shortcut: .keyboard) {
-                toggleKeyboard()
-            }
-            .remoteDimmed(!isConnected)
-
-            RemoteToolButton(symbol: "square.grid.2x2.fill", title: "Apps", isOn: showingApps) {
-                toggleApps()
-            }
-            .remoteDimmed(!isConnected)
-
-            RemoteToolButton(symbol: isPinned ? "pin.fill" : "pin",
-                             title: isPinned ? "Unpin – close when clicking elsewhere" : "Keep on top",
-                             isOn: isPinned) {
-                withAnimation(RemoteMetrics.press) { closeOnClickOutside.toggle() }
-            }
-
-            PanelMenuButton(
-                deviceID: manager.connectedDeviceID ?? "",
-                compact: true,
-                onClose: { manager.disconnect() },
-                onUnpair: {
-                    if let deviceID = manager.connectedDeviceID {
-                        KeychainStorage.delete(for: deviceID)
-                    }
-                    manager.disconnect()
-                },
-                label: {
-                    Image(systemName: "gearshape.fill")
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, minHeight: RemoteMetrics.toolHeight, maxHeight: RemoteMetrics.toolHeight)
-                        .contentShape(Capsule())
-                }
-            )
-            .font(.system(size: 14, weight: .medium))
-            .frame(maxWidth: .infinity)
-            .frame(height: RemoteMetrics.toolHeight)
-            .modifier(GlassSurface(shape: Capsule(), fill: 0.06))
-            .help("Settings")
-        }
-        .frame(height: RemoteMetrics.toolHeight)
-    }
-}
-
-/// A tool at the bottom of the remote. Switched on it turns white, like a Control Center toggle.
-struct RemoteToolButton: View {
-    let symbol: String
-    let title: String
-    var isOn = false
-    var shortcut: RemoteShortcut?
-    let action: () -> Void
-    @State private var isPressed = false
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 14, weight: .medium))
-            .foregroundStyle(isOn ? Color.black : Color.white)
-            .contentTransition(.symbolEffect(.replace))
-            .frame(maxWidth: .infinity)
-            .frame(height: RemoteMetrics.toolHeight)
-            .modifier(GlassSurface(shape: Capsule(), fill: 0.06))
-            .overlay(Capsule().fill(.white.opacity(isOn ? 0.92 : (isPressed ? 0.2 : 0))).allowsHitTesting(false))
-            .overlay {
-                // Over the white fill the symbol is drawn again, dark.
-                if isOn {
-                    Image(systemName: symbol)
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.black)
-                        .allowsHitTesting(false)
-                }
-            }
-            .scaleEffect(isPressed ? 0.95 : 1)
-            .animation(RemoteMetrics.press, value: isPressed)
-            .animation(RemoteMetrics.press, value: isOn)
-            .overlay(RemoteButtonGesture(onPressChanged: { isPressed = $0 }) { input in
-                if input == .click { action() }
-            })
-            .overlay(alignment: .top) {
-                if let shortcut { Color.clear.shortcutHint(shortcut, alignment: .top, offset: CGSize(width: 0, height: -5)) }
-            }
-            .help(shortcut.map { "\(L(title)) (\($0.label))" } ?? L(title))
-            .accessibilityElement()
-            .accessibilityLabel(L(title))
-            .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 }
 
 /// Volume, laid out like the slider of Control Center – but the Apple TV reports no level, so there
-/// is no fill to draw: the left half turns the volume down, the right half up, and holding repeats.
+/// is no fill to draw: one half turns the volume down, the other up, and holding repeats. Taller than
+/// wide, it stands upright with + on top.
 struct VolumeStepper: View {
     @Environment(AppleTVManager.self) private var manager
+    let size: CGSize
+    var iconScale: CGFloat = 1
+    let context: RemoteElementContext
     @State private var pressedDown = false
     @State private var pressedUp = false
     @State private var blinkDown: Double = 0
     @State private var blinkUp: Double = 0
 
+    private var isVertical: Bool { size.height > size.width }
+    /// 1 at Classic's 38 pt.
+    private var scale: CGFloat { min(max(min(size.width, size.height) / 38, 0.8), 1.5) * iconScale }
+
     var body: some View {
-        HStack(spacing: 0) {
-            half(symbol: "minus", title: "Volume down", shortcut: .volumeDown, alignment: .leading,
-                 isPressed: pressedDown, blink: blinkDown,
-                 onPressChanged: { pressedDown = $0 }) { manager.pressButton(.volumeDown) }
-            half(symbol: "plus", title: "Volume up", shortcut: .volumeUp, alignment: .trailing,
-                 isPressed: pressedUp, blink: blinkUp,
-                 onPressChanged: { pressedUp = $0 }) { manager.pressButton(.volumeUp) }
+        let shape = RemoteCapsule()
+        let halves = isVertical ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        halves {
+            if isVertical { up } else { down }
+            if isVertical { down } else { up }
         }
-        .frame(height: RemoteMetrics.volumeHeight)
+        .frame(width: size.width, height: size.height)
         .overlay {
             Image(systemName: pressedDown ? "speaker.wave.1.fill" : "speaker.wave.2.fill")
-                .font(.system(size: 13, weight: .medium))
+                .font(.system(size: 13 * scale, weight: .medium))
                 .foregroundStyle(.white.opacity(0.45))
                 .contentTransition(.symbolEffect(.replace))
                 .allowsHitTesting(false)
         }
-        .clipShape(Capsule())
-        .modifier(GlassSurface(shape: Capsule(), fill: 0.06))
+        .clipShape(shape)
+        .modifier(GlassSurface(shape: shape, fill: 0.06))
         .onChange(of: manager.keyboardBlinkCounter) { _, _ in
+            guard context.isInteractive else { return }
             switch manager.keyboardBlinkButton {
             case .volumeDown:
                 blinkDown = 0.2
@@ -430,23 +267,41 @@ struct VolumeStepper: View {
         }
     }
 
-    private func half(symbol: String, title: String, shortcut: RemoteShortcut, alignment: Alignment,
+    private var down: some View {
+        half(symbol: "minus", title: "Volume down", shortcut: .volumeDown, edge: isVertical ? .bottom : .leading,
+             isPressed: pressedDown, blink: blinkDown, onPressChanged: { pressedDown = $0 }, command: .volumeDown)
+    }
+
+    private var up: some View {
+        half(symbol: "plus", title: "Volume up", shortcut: .volumeUp, edge: isVertical ? .top : .trailing,
+             isPressed: pressedUp, blink: blinkUp, onPressChanged: { pressedUp = $0 }, command: .volumeUp)
+    }
+
+    private func half(symbol: String, title: String, shortcut: RemoteShortcut, edge: Edge,
                       isPressed: Bool, blink: Double,
-                      onPressChanged: @escaping (Bool) -> Void, step: @escaping () -> Void) -> some View {
-        Image(systemName: symbol)
-            .font(.system(size: 15, weight: .semibold))
+                      onPressChanged: @escaping (Bool) -> Void, command: RemoteCommand) -> some View {
+        let (alignment, start, end, hint): (Alignment, UnitPoint, UnitPoint, CGSize) = switch edge {
+        case .leading: (.leading, .leading, .trailing, CGSize(width: 40, height: 0))
+        case .trailing: (.trailing, .trailing, .leading, CGSize(width: -40, height: 0))
+        case .top: (.top, .top, .bottom, CGSize(width: 0, height: 36))
+        case .bottom: (.bottom, .bottom, .top, CGSize(width: 0, height: -36))
+        }
+        return Image(systemName: symbol)
+            .font(.system(size: 15 * scale, weight: .semibold))
             .foregroundStyle(.white)
             .scaleEffect(isPressed ? 0.86 : 1)
-            .padding(.horizontal, 18)
+            .padding(isVertical ? .vertical : .horizontal, isVertical ? 14 : (size.width < 120 ? 11 : 18))
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
             .background(
-                LinearGradient(colors: [.white.opacity(isPressed ? 0.22 : blink), .clear],
-                               startPoint: alignment == .leading ? .leading : .trailing,
-                               endPoint: alignment == .leading ? .trailing : .leading)
+                LinearGradient(colors: [.white.opacity(isPressed ? 0.22 : blink), .clear], startPoint: start, endPoint: end)
             )
             .animation(RemoteMetrics.press, value: isPressed)
-            .overlay(RepeatingPressGesture(onPressChanged: onPressChanged, onFire: step))
-            .shortcutHint(shortcut, alignment: alignment, offset: CGSize(width: alignment == .leading ? 40 : -40, height: 0))
+            .overlay {
+                if context.isInteractive {
+                    RepeatingPressGesture(onPressChanged: onPressChanged) { context.send(command) }
+                }
+            }
+            .shortcutHint(shortcut, alignment: alignment, offset: hint)
             .help("\(L(title)) (\(shortcut.label))")
             .accessibilityElement()
             .accessibilityLabel(L(title))
@@ -550,55 +405,12 @@ struct GlassSurface<S: InsettableShape>: ViewModifier {
     }
 }
 
-/// A round glass button of the remote. It lights up and shrinks a little while pressed – with the
-/// mouse, or with its key on the keyboard.
-struct RemoteGlassButton: View {
-    @Environment(AppleTVManager.self) private var manager
-    let symbol: String
-    let size: CGFloat
-    var symbolScale: CGFloat = 0.36
-    /// The Apple TV button whose keyboard presses this control mirrors.
-    var feedbackButton: CompanionButton?
-    let title: String
-    var shortcut: RemoteShortcut?
-    let action: (InputAction) -> Void
-
-    @State private var isPressed = false
-    @State private var blinkOpacity: Double = 0
-
-    private var isDown: Bool {
-        isPressed || (feedbackButton != nil && manager.heldButton == feedbackButton)
-    }
-
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: size * symbolScale, weight: .medium))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .modifier(GlassSurface(shape: Circle()))
-            .overlay(Circle().fill(.white.opacity(isDown ? 0.22 : blinkOpacity)).allowsHitTesting(false))
-            .scaleEffect(isDown ? 0.94 : 1)
-            .animation(RemoteMetrics.press, value: isDown)
-            .overlay(RemoteButtonGesture(onPressChanged: { isPressed = $0 }, onInput: action))
-            .overlay(alignment: .bottom) {
-                if let shortcut { Color.clear.shortcutHint(shortcut, alignment: .bottom, offset: CGSize(width: 0, height: 5)) }
-            }
-            .help(shortcut.map { "\(L(title)) (\($0.label))" } ?? L(title))
-            .accessibilityElement()
-            .accessibilityLabel(L(title))
-            .accessibilityAddTraits(.isButton)
-            .onChange(of: manager.keyboardBlinkCounter) { _, _ in
-                guard let feedbackButton, manager.keyboardBlinkButton == feedbackButton else { return }
-                blinkOpacity = 0.25
-                withAnimation(.easeOut(duration: 0.2)) { blinkOpacity = 0 }
-            }
-    }
-}
-
 /// A bare icon inside the touch area (skip back / forward), as on the iPhone remote.
 struct RemotePlainButton: View {
     let symbol: String
+    /// In the user's language.
     let title: String
+    var isInteractive = true
     let action: () -> Void
     @State private var isPressed = false
 
@@ -609,12 +421,16 @@ struct RemotePlainButton: View {
             .frame(width: RemoteMetrics.mediaIcon, height: RemoteMetrics.mediaIcon)
             .scaleEffect(isPressed ? 0.9 : 1)
             .animation(.easeOut(duration: 0.12), value: isPressed)
-            .overlay(RemoteButtonGesture(onPressChanged: { isPressed = $0 }) { input in
-                if input == .click { action() }
-            })
-            .help(L(title))
+            .overlay {
+                if isInteractive {
+                    RemoteButtonGesture(onPressChanged: { isPressed = $0 }) { input in
+                        if input == .click { action() }
+                    }
+                }
+            }
+            .help(title)
             .accessibilityElement()
-            .accessibilityLabel(L(title))
+            .accessibilityLabel(title)
             .accessibilityAddTraits(.isButton)
     }
 }
@@ -626,6 +442,8 @@ struct RemotePlainButton: View {
 struct TouchSurface: View {
     @Environment(AppleTVManager.self) private var manager
     let isEnabled: Bool
+    /// The editor's preview only draws the area: nothing listens for clicks or scrolling.
+    var isInteractive = true
     @State private var isTouching = false
     @State private var blinkOpacity: Double = 0
 
@@ -638,43 +456,47 @@ struct TouchSurface: View {
                 Color.white.opacity(isTouching || manager.heldButton == .select ? 0.06 : blinkOpacity)
                     .animation(.easeOut(duration: 0.15), value: isTouching)
                     .allowsHitTesting(false)
-                TouchSurfaceInput(
-                    isEnabled: isEnabled,
-                    onClick: {
-                        blink()
-                        manager.pressButton(.select)
-                    },
-                    onHold: {
-                        blink()
-                        manager.pressButton(.select, action: .hold)
-                    },
-                    onBegan: {
-                        isTouching = true
-                        manager.touchBegan(referenceSize: geo.size)
-                    },
-                    onChanged: { manager.touchMoved(translation: $0) },
-                    onEnded: { translation, velocity in
-                        isTouching = false
-                        manager.touchEnded(translation: translation, velocity: velocity)
-                    }
-                )
+                if isInteractive {
+                    TouchSurfaceInput(
+                        isEnabled: isEnabled,
+                        onClick: {
+                            blink()
+                            manager.pressButton(.select)
+                        },
+                        onHold: {
+                            blink()
+                            manager.pressButton(.select, action: .hold)
+                        },
+                        onBegan: {
+                            isTouching = true
+                            manager.touchBegan(referenceSize: geo.size)
+                        },
+                        onChanged: { manager.touchMoved(translation: $0) },
+                        onEnded: { translation, velocity in
+                            isTouching = false
+                            manager.touchEnded(translation: translation, velocity: velocity)
+                        }
+                    )
+                }
             }
             // Two-finger swipe on the trackpad or Magic Mouse, as on Itsytv's pad.
-            .overlay(
-                DPadSwipeCapture(
-                    isEnabled: isEnabled,
-                    onBegan: { manager.touchBegan(referenceSize: geo.size) },
-                    onChanged: { manager.touchMoved(translation: $0) },
-                    onEnded: { manager.touchEnded(translation: $0, velocity: $1) }
-                )
-                .allowsHitTesting(false)
-            )
+            .overlay {
+                if isInteractive {
+                    DPadSwipeCapture(
+                        isEnabled: isEnabled,
+                        onBegan: { manager.touchBegan(referenceSize: geo.size) },
+                        onChanged: { manager.touchMoved(translation: $0) },
+                        onEnded: { manager.touchEnded(translation: $0, velocity: $1) }
+                    )
+                    .allowsHitTesting(false)
+                }
+            }
         }
         .help("Drag to move, click to select")
         .accessibilityElement()
         .accessibilityLabel(L("Touch area"))
         .onChange(of: manager.keyboardBlinkCounter) { _, _ in
-            if Self.navigationButtons.contains(manager.keyboardBlinkButton) { blink() }
+            if isInteractive, Self.navigationButtons.contains(manager.keyboardBlinkButton) { blink() }
         }
     }
 

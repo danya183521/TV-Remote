@@ -14,6 +14,17 @@ final class AppController: NSObject, NSMenuDelegate {
     let menu = NSMenu()
     private let manager: AppleTVManager
     private let iconLoader: AppIconLoader
+    private let layouts: LayoutStore
+    /// The active layout as the open remote shows it: made to fit the screen.
+    private let presentation: RemotePresentation
+    private var appsCache: InstalledAppsCache
+    private var editor: LayoutEditorWindow?
+    /// The editor put the remote away, or connected on its own to read the apps: undone when it closes.
+    private var editorHidPanel = false
+    private var editorConnected = false
+    /// Whether a paired Apple TV is on the network. Looked up when that can have changed and not on
+    /// every tick: it reads the Keychain, and an app with a new signature is asked for a password there.
+    private var editorCanConnect = false
     private var observation: AnyCancellable?
     private var panel: NSPanel?
     private var remoteWindow = RemoteWindow()
@@ -25,10 +36,14 @@ final class AppController: NSObject, NSMenuDelegate {
     private var sleepObserver: NSObjectProtocol?
     private var isAsleep = false
 
-    init(manager: AppleTVManager, iconLoader: AppIconLoader) {
+    init(manager: AppleTVManager, iconLoader: AppIconLoader, supportDirectory: URL) {
         self.manager = manager
         self.iconLoader = iconLoader
+        layouts = LayoutStore(storage: LayoutStorage(directory: supportDirectory))
+        appsCache = InstalledAppsCache(file: supportDirectory.appendingPathComponent("apps.json"))
+        presentation = RemotePresentation(layout: layouts.active)
         super.init()
+        layouts.onChange = { [weak self] in self?.layoutsChanged() }
         setupStatusItem()
         rebuildMenu()
         startObserving()
@@ -45,7 +60,20 @@ final class AppController: NSObject, NSMenuDelegate {
 
     func showLayoutPreview() {
         guard Self.previewsLayout else { return }
-        showPanel()
+        let environment = ProcessInfo.processInfo.environment
+        if let id = environment["ITSYTV_PREVIEW_TEMPLATE"] { try? layouts.activate(id) }
+        if let size = environment["ITSYTV_PREVIEW_SIZE"]?.split(separator: "x").compactMap({ Double($0) }), size.count == 2 {
+            var library = layouts.library
+            library.update(library.active.resized(to: CGSize(width: size[0], height: size[1]), limit: largestRemote))
+            try? layouts.save(library)
+        }
+        if environment["ITSYTV_PREVIEW_PLAYING"] == "1" { PreviewContent.fill(manager) }
+        if environment["ITSYTV_PREVIEW_EDITOR"] == "1" {
+            appsCache.store(PreviewContent.apps, for: "preview")
+            showEditor()
+        } else {
+            showPanel()
+        }
     }
     #endif
 
@@ -62,6 +90,7 @@ final class AppController: NSObject, NSMenuDelegate {
             sleepObserver = nil
         }
         MediaKeyTap.shared.stop()
+        editor?.closeWithoutAsking()
         if let observer = alwaysOnTopObserver {
             NotificationCenter.default.removeObserver(observer)
             alwaysOnTopObserver = nil
@@ -263,7 +292,8 @@ final class AppController: NSObject, NSMenuDelegate {
             remoteHasKeyboard: panel.map { $0.isVisible && $0.isKeyWindow } ?? false,
             connected: manager.connectionStatus == .connected,
             asleep: isAsleep,
-            mediaKeysEnabled: UserDefaults.standard.object(forKey: InputCapture.mediaKeysKey) as? Bool ?? true)
+            mediaKeysEnabled: UserDefaults.standard.object(forKey: InputCapture.mediaKeysKey) as? Bool ?? true,
+            editing: editor?.isActive ?? false)
     }
 
     /// Called on every change of focus, connection, sleep and settings: the media keys are held
@@ -352,6 +382,7 @@ final class AppController: NSObject, NSMenuDelegate {
         observation = Timer.publish(every: 0.3, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in
+                self?.rememberApps()
                 self?.handleStateChange()
             }
     }
@@ -379,6 +410,7 @@ final class AppController: NSObject, NSMenuDelegate {
         if currentStatus != .pairing { pairingItem = nil }
         updateNearestListening()
         updateInputCapture()
+        if editor != nil { editorCanConnect = deviceToOpen != nil }
 
         switch currentStatus {
         case .disconnected:
@@ -473,6 +505,8 @@ final class AppController: NSObject, NSMenuDelegate {
             break
         default:
             menu.addItem(NSMenuItem.separator())
+            addLayoutItems()
+            menu.addItem(NSMenuItem.separator())
             #if !APPSTORE
             if shouldShowItsyhomePromo {
                 menu.addItem(createItsyhomePromoItem())
@@ -494,9 +528,11 @@ final class AppController: NSObject, NSMenuDelegate {
                 }
             }
             menu.addItem(loginItem)
-            menu.addItem(createCheckboxItem(title: L("Show in Dock"), isOn: DockIcon.isOn) {
-                DockIcon.set(!DockIcon.isOn)
-            })
+            if DockIcon.isAvailable {
+                menu.addItem(createCheckboxItem(title: L("Show in Dock"), isOn: DockIcon.isOn) {
+                    DockIcon.set(!DockIcon.isOn)
+                })
+            }
             #if !APPSTORE
             let updateItem = createActionItem(title: L("Check for updates..."), symbolName: "arrow.triangle.2.circlepath") {
                 UpdateChecker.check()
@@ -508,6 +544,18 @@ final class AppController: NSObject, NSMenuDelegate {
             }
             menu.addItem(quitItem)
         }
+    }
+
+    /// Switching to another layout, and the editor.
+    private func addLayoutItems() {
+        for layout in layouts.library.layouts {
+            menu.addItem(createCheckboxItem(title: layout.displayName, isOn: layout.id == layouts.library.activeID) { [weak self] in
+                self?.activateLayout(layout.id)
+            })
+        }
+        menu.addItem(createActionItem(title: L("Customize Remote…"), symbolName: "slider.horizontal.3") { [weak self] in
+            self?.showEditor()
+        })
     }
 
     private func buildDeviceList() {
@@ -688,9 +736,12 @@ final class AppController: NSObject, NSMenuDelegate {
             return
         }
 
+        presentation.layout = layouts.active.fitting(largestRemote)
+        let size = presentation.layout.size
         let panelContent = PanelContentView()
             .environment(manager)
             .environment(iconLoader)
+            .environment(presentation)
 
         let hostingView = ArrowCursorHostingView(rootView: panelContent)
         hostingView.safeAreaRegions = []
@@ -708,7 +759,7 @@ final class AppController: NSObject, NSMenuDelegate {
         maskImage.capInsets = NSEdgeInsets(top: cornerRadius, left: cornerRadius, bottom: cornerRadius, right: cornerRadius)
         maskImage.resizingMode = .stretch
         
-        let vibrancy = NSVisualEffectView(frame: NSRect(x: 0, y: 0, width: RemoteMetrics.width, height: RemoteMetrics.height))
+        let vibrancy = NSVisualEffectView(frame: NSRect(origin: .zero, size: size))
         vibrancy.material = .hudWindow
         vibrancy.appearance = NSAppearance(named: .darkAqua)
         vibrancy.state = .active
@@ -723,7 +774,7 @@ final class AppController: NSObject, NSMenuDelegate {
         ])
 
         let panel = KeyablePanel(
-            contentRect: NSRect(x: 0, y: 0, width: RemoteMetrics.width, height: RemoteMetrics.height),
+            contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -754,24 +805,8 @@ final class AppController: NSObject, NSMenuDelegate {
         // Position after makeKeyAndOrderFront — AppKit constrains the
         // frame during ordering for .statusBar level panels, so we must
         // set the origin after the window is on screen.
-        panel.setContentSize(NSSize(width: RemoteMetrics.width, height: RemoteMetrics.height))
-        let iconWindow = statusItem.button?.window
-        if !isIconHidden, let buttonFrame = iconWindow?.frame {
-            // Under the icon, pulled back inside the screen when the icon sits near an edge.
-            let origin = PanelPlacement.origin(
-                below: buttonFrame,
-                panelSize: panel.frame.size,
-                visibleFrame: (iconWindow?.screen ?? NSScreen.main)?.visibleFrame)
-            log.info("showPanel: under the menu bar icon (\(origin.x), \(origin.y))")
-            panel.setFrameOrigin(origin)
-        } else if let screen = NSScreen.main {
-            // The icon is hidden (notch, or turned off in System Settings → Menu Bar).
-            let topLeft = MenuBarIconVisibility.fallbackTopLeft(visibleFrame: screen.visibleFrame, width: panel.frame.width)
-            log.info("showPanel: icon hidden, using top centre (\(topLeft.x), \(topLeft.y))")
-            panel.setFrameOrigin(NSPoint(x: topLeft.x, y: topLeft.y - panel.frame.height))
-        } else {
-            log.warning("showPanel: no status bar button frame")
-        }
+        panel.setContentSize(size)
+        placePanel(panel)
 
         self.panel = panel
         if let deviceID = manager.connectedDeviceID { remoteWindow.opened(for: deviceID) }
@@ -803,9 +838,128 @@ final class AppController: NSObject, NSMenuDelegate {
         }
     }
 
+    private func placePanel(_ panel: NSPanel) {
+        let iconWindow = statusItem.button?.window
+        if !isIconHidden, let buttonFrame = iconWindow?.frame {
+            // Under the icon, pulled back inside the screen when the icon sits near an edge.
+            let origin = PanelPlacement.origin(
+                below: buttonFrame,
+                panelSize: panel.frame.size,
+                visibleFrame: (iconWindow?.screen ?? NSScreen.main)?.visibleFrame)
+            log.info("showPanel: under the menu bar icon (\(origin.x), \(origin.y))")
+            panel.setFrameOrigin(origin)
+        } else if let screen = NSScreen.main {
+            // The icon is hidden (notch, or turned off in System Settings → Menu Bar).
+            let topLeft = MenuBarIconVisibility.fallbackTopLeft(visibleFrame: screen.visibleFrame, width: panel.frame.width)
+            log.info("showPanel: icon hidden, using top centre (\(topLeft.x), \(topLeft.y))")
+            panel.setFrameOrigin(NSPoint(x: topLeft.x, y: topLeft.y - panel.frame.height))
+        } else {
+            log.warning("showPanel: no status bar button frame")
+        }
+    }
+
+    // MARK: - Layouts
+
+    /// The room for the remote on the screen it opens on.
+    private var largestRemote: CGSize {
+        guard let visible = (statusItem.button?.window?.screen ?? NSScreen.main)?.visibleFrame else { return RemoteLayout.largest }
+        return CGSize(width: min(visible.width - PanelPlacement.edgeMargin * 2, RemoteLayout.largest.width),
+                      height: min(visible.height - PanelPlacement.edgeMargin, RemoteLayout.largest.height))
+    }
+
+    private func activateLayout(_ id: String) {
+        do { try layouts.activate(id) } catch { log.error("layouts: not saved: \(error.localizedDescription, privacy: .public)") }
+    }
+
+    /// Another layout, or a changed one: the open remote takes it on at once.
+    private func layoutsChanged() {
+        let layout = layouts.active.fitting(largestRemote)
+        let resizes = layout.size != presentation.layout.size
+        presentation.layout = layout
+        editor?.model.savedElsewhere(layouts.library)
+        guard let panel, resizes else { return }
+        panel.setContentSize(layout.size)
+        placePanel(panel)
+        panel.invalidateShadow()
+    }
+
+    func showEditor() {
+        if let editor {
+            editor.show()
+            return
+        }
+        let apps = LayoutEditorApps { [weak self] in self?.connectForEditor() }
+        let editor = LayoutEditorWindow(
+            store: layouts, limit: largestRemote, apps: apps, iconLoader: iconLoader,
+            deviceName: manager.connectedDeviceName,
+            onKeyChange: { [weak self] in self?.updateInputCapture() },
+            onClose: { [weak self] in self?.editorClosed() })
+        self.editor = editor
+        editorCanConnect = deviceToOpen != nil
+        updateEditorApps()
+        // The remote would lie on top of the editor and take the first clicks. The connection stays.
+        if let panel, panel.isVisible {
+            editorHidPanel = true
+            panel.orderOut(nil)
+        }
+        editor.show()
+        updateInputCapture()
+    }
+
+    var hasUnsavedLayouts: Bool { editor?.model.hasChanges ?? false }
+
+    /// - Parameter done: Whether the app may quit.
+    /// - Returns: false if nothing could be asked, and `done` won't be called.
+    func askAboutUnsavedLayouts(done: @escaping (Bool) -> Void) -> Bool {
+        guard let editor else { return false }
+        editor.show()
+        return editor.askAboutChanges(done: done)
+    }
+
+    private func editorClosed() {
+        editor = nil
+        if editorHidPanel, panel != nil {
+            bringPanelHere()
+        } else if editorConnected, panel == nil {
+            manager.disconnect()
+        }
+        editorHidPanel = false
+        editorConnected = false
+        updateInputCapture()
+    }
+
+    /// Reads the list of apps for the editor, without opening the remote.
+    private func connectForEditor() {
+        if manager.connectionStatus == .connected {
+            manager.fetchApps()
+        } else if case .disconnected = manager.connectionStatus, let deviceID = deviceToOpen,
+                  let device = manager.discoveredDevices.first(where: { $0.id == deviceID }) {
+            editorConnected = true
+            manager.connect(to: device)
+        }
+    }
+
+    private func rememberApps() {
+        if let deviceID = manager.connectedDeviceID, !manager.installedApps.isEmpty {
+            appsCache.store(manager.installedApps.map { RemoteApp(bundleID: $0.bundleID, name: $0.name) }, for: deviceID)
+        }
+        updateEditorApps()
+    }
+
+    private func updateEditorApps() {
+        guard let apps = editor?.apps else { return }
+        let status: LayoutEditorApps.Status = switch manager.connectionStatus {
+        case .connected: .connected
+        case .connecting: .connecting
+        default: editorCanConnect ? .disconnected : .unreachable
+        }
+        apps.update(appsCache.apps(for: manager.connectedDeviceID), status: status)
+    }
+
     /// Show the already-open remote on the current desktop, in front.
     private func bringPanelHere() {
         guard let panel else { return }
+        editorHidPanel = false
         if !panel.isOnActiveSpace || !panel.isVisible {
             log.error("bringPanelHere: panel was off this desktop (onActiveSpace=\(panel.isOnActiveSpace, privacy: .public) visible=\(panel.isVisible, privacy: .public))")
         }
@@ -1067,55 +1221,12 @@ struct PanelMenuButton<Label: View>: View {
     var onClose: (() -> Void)?
     let onUnpair: () -> Void
     @ViewBuilder var label: () -> Label
-    @AppStorage("alwaysOnTop") private var alwaysOnTop = true
-    @AppStorage(CloseOnClickOutside.key) private var closeOnClickOutside = true
-    @AppStorage("showAppsSearch") private var showAppsSearch = false
-    @AppStorage("showShortcutHints") private var showShortcutHints = false
-    @AppStorage("showArtwork") private var showArtwork = true
-    @AppStorage(InputCapture.mediaKeysKey) private var captureMediaKeys = true
-    @State private var showingHotkeyRecorder = false
-    @State private var currentHotkey: ShortcutKeys?
+    @State private var hotkey = HotkeyRecorderState()
 
     var body: some View {
         Menu {
-            if !compact {
-                // On the Mac layout the pin button does both.
-                Toggle("Always on top", isOn: $alwaysOnTop)
-                Toggle("Close when clicking outside", isOn: $closeOnClickOutside)
-                Toggle("Show app search", isOn: $showAppsSearch)
-                    .keyboardShortcut("f", modifiers: .command)
-                Toggle("Show artwork", isOn: $showArtwork)
-                Divider()
-            } else {
-                Toggle("Show app search", isOn: $showAppsSearch)
-            }
-            if let onType {
-                Button("Type on Apple TV…", action: onType)
-            }
-            Toggle("Mac media keys control Apple TV", isOn: $captureMediaKeys)
-            if captureMediaKeys, !MediaKeyTap.hasAccess {
-                // Holding a media key back from macOS needs Accessibility access.
-                Button("Allow media keys…") { MediaKeyTap.requestAccess() }
-            }
-            Toggle("Show shortcut hints", isOn: $showShortcutHints)
-            Button("Keyboard shortcuts…") {
-                ShortcutsWindow.show(beside: NSApp.keyWindow)
-            }
-            Divider()
-            Button(hotkeyButtonTitle) {
-                showingHotkeyRecorder = true
-            }
-            if currentHotkey != nil {
-                Button("Remove hotkey", role: .destructive) {
-                    HotkeyStorage.save(deviceID: deviceID, keys: nil)
-                    currentHotkey = nil
-                }
-            }
-            Divider()
-            if let onClose {
-                Button("Close remote", action: onClose)
-            }
-            Button("Unpair", role: .destructive, action: onUnpair)
+            PanelMenuItems(deviceID: deviceID, compact: compact, onType: onType, onClose: onClose,
+                           onUnpair: onUnpair, hotkey: $hotkey)
         } label: {
             label()
         }
@@ -1123,19 +1234,86 @@ struct PanelMenuButton<Label: View>: View {
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()
-        .popover(isPresented: $showingHotkeyRecorder) {
+        .hotkeyRecorder(deviceID: deviceID, state: $hotkey)
+    }
+}
+
+/// The hotkey of an Apple TV, as the settings menu shows and records it.
+struct HotkeyRecorderState {
+    var isShown = false
+    var current: ShortcutKeys?
+}
+
+extension View {
+    func hotkeyRecorder(deviceID: String, state: Binding<HotkeyRecorderState>) -> some View {
+        popover(isPresented: state.isShown) {
             ShortcutRecorderView(deviceID: deviceID) { keys in
-                currentHotkey = keys
-                showingHotkeyRecorder = false
+                state.wrappedValue = HotkeyRecorderState(isShown: false, current: keys)
             }
         }
-        .onAppear {
-            currentHotkey = HotkeyStorage.load(deviceID: deviceID)
+        .onAppear { state.wrappedValue.current = HotkeyStorage.load(deviceID: deviceID) }
+    }
+}
+
+/// The settings of the remote, for the ⋯ and gear menus and for the Apple TV's name.
+struct PanelMenuItems: View {
+    let deviceID: String
+    var compact = false
+    var onType: (() -> Void)?
+    var onClose: (() -> Void)?
+    let onUnpair: () -> Void
+    @Binding var hotkey: HotkeyRecorderState
+    @AppStorage("alwaysOnTop") private var alwaysOnTop = true
+    @AppStorage(CloseOnClickOutside.key) private var closeOnClickOutside = true
+    @AppStorage("showAppsSearch") private var showAppsSearch = false
+    @AppStorage("showShortcutHints") private var showShortcutHints = false
+    @AppStorage("showArtwork") private var showArtwork = true
+    @AppStorage(InputCapture.mediaKeysKey) private var captureMediaKeys = true
+
+    var body: some View {
+        if !compact {
+            // On the Mac layout the pin button does both.
+            Toggle("Always on top", isOn: $alwaysOnTop)
+            Toggle("Close when clicking outside", isOn: $closeOnClickOutside)
+            Toggle("Show app search", isOn: $showAppsSearch)
+                .keyboardShortcut("f", modifiers: .command)
+            Toggle("Show artwork", isOn: $showArtwork)
+            Divider()
+        } else {
+            Toggle("Show app search", isOn: $showAppsSearch)
         }
+        if let onType {
+            Button("Type on Apple TV…", action: onType)
+        }
+        Toggle("Mac media keys control Apple TV", isOn: $captureMediaKeys)
+        if captureMediaKeys, !MediaKeyTap.hasAccess {
+            // Holding a media key back from macOS needs Accessibility access.
+            Button("Allow media keys…") { MediaKeyTap.requestAccess() }
+        }
+        Toggle("Show shortcut hints", isOn: $showShortcutHints)
+        Button("Keyboard shortcuts…") {
+            ShortcutsWindow.show(beside: NSApp.keyWindow)
+        }
+        if compact {
+            Button("Customize Remote…") { AppDelegate.shared?.appController?.showEditor() }
+        }
+        Divider()
+        Button(hotkeyButtonTitle) { hotkey.isShown = true }
+        if hotkey.current != nil {
+            Button("Remove hotkey", role: .destructive) {
+                HotkeyStorage.save(deviceID: deviceID, keys: nil)
+                hotkey.current = nil
+            }
+        }
+        Divider()
+        if let onClose {
+            Button("Close remote", action: onClose)
+        }
+        Button("Unpair", role: .destructive, action: onUnpair)
     }
 
     private var hotkeyButtonTitle: String {
-        if let keys = currentHotkey {
+        if let keys = hotkey.current {
             return String(format: L("Change hotkey (%@)"), keys.displayString)
         }
         return L("Assign hotkey...")
@@ -1301,29 +1479,46 @@ struct PanelCloseButton: View {
     }
 }
 
+/// The layout the open remote shows.
+@Observable
+final class RemotePresentation {
+    var layout: RemoteLayout
+    init(layout: RemoteLayout) { self.layout = layout }
+}
+
 struct PanelContentView: View {
     @Environment(AppleTVManager.self) private var manager
+    @Environment(RemotePresentation.self) private var presentation
 
     var body: some View {
         VStack(spacing: 0) {
             switch manager.connectionStatus {
             case .connecting, .connected:
-                RemoteScreenView()
+                RemoteScreenView(layout: presentation.layout)
             case .localNetworkDenied:
-                LocalNetworkDeniedView()
+                scrolling { LocalNetworkDeniedView() }
             case .error(let message):
-                ErrorView(message: message)
+                scrolling { ErrorView(message: message) }
             default:
                 #if DEBUG
                 // Layout preview without an Apple TV (see `AppController.previewsLayout`).
-                if AppController.previewsLayout { RemoteScreenView() }
+                if AppController.previewsLayout { RemoteScreenView(layout: presentation.layout) }
                 #endif
                 EmptyView()
             }
         }
-        .frame(width: RemoteMetrics.width, height: RemoteMetrics.height)
+        .frame(width: presentation.layout.width, height: presentation.layout.height)
         .background(Color.black.opacity(0.92))
         .environment(\.colorScheme, .dark)
+    }
+
+    /// The remote can be made smaller than a message with its buttons.
+    private func scrolling<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        let content = content()
+        return ViewThatFits(in: .vertical) {
+            content
+            ScrollView { content }
+        }
     }
 }
 

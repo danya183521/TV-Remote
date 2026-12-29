@@ -5,7 +5,7 @@
 <p align="center">A free, open-source Apple TV remote in your macOS menu bar.<br>Swipe on your trackpad, type with your keyboard, and pause with your Mac’s media keys.</p>
 
 <p align="center">
-  <a href="https://github.com/danya183521/TV-Remote/releases/download/v1.0.0/TV-Remote-1.0.0.dmg"><img src="https://img.shields.io/badge/Download_for_Mac-DMG-007AFF?style=for-the-badge&logo=apple&logoColor=white" alt="Download TV Remote for Mac (DMG)"></a>
+  <a href="https://github.com/danya183521/TV-Remote/releases/download/v1.1.0/TV-Remote-1.1.0.dmg"><img src="https://img.shields.io/badge/Download_for_Mac-DMG-007AFF?style=for-the-badge&logo=apple&logoColor=white" alt="Download TV Remote for Mac (DMG)"></a>
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">macOS 14+ · Apple silicon and Intel · English and Russian<br>
-<a href="#install">Install &amp; first launch</a> · <a href="#pair-your-apple-tv">Pair your Apple TV</a> · <a href="#keyboard">Keyboard shortcuts</a></p>
+<a href="#install">Install &amp; first launch</a> · <a href="#customise-the-remote">Customise the remote</a> · <a href="#pair-your-apple-tv">Pair your Apple TV</a> · <a href="#keyboard">Keyboard shortcuts</a></p>
 
 ## Pause the TV while your Mac keeps playing
 
@@ -32,10 +32,28 @@ Enable media keys, then open the remote and connect to your Apple TV. Press Play
 - **Volume.** Minus and plus, repeating while held. Volume and Mute need a TV, soundbar or receiver that the Apple TV controls over HDMI-CEC.
 - **Typing.** When a text field gets focus on the Apple TV, a field opens in the remote and the Mac's keyboard types into it, in any layout.
 - **Apps.** The grid of apps installed on the Apple TV, in the order you choose.
+- **Your own layout.** Choose Classic, Compact, Horizontal or Media, or build one: right-click the menu bar icon and choose **Customize Remote…**.
 - **Several Apple TVs.** Click the name at the top to switch.
 - **English and Russian**, following the language of macOS.
 
 Everything runs on your local network. There is no account, no server and no analytics. Pairing credentials are stored in the macOS Keychain.
+
+## Customise the remote
+
+<p align="center"><img src="docs/images/editor.png" width="800" alt="The layout editor: the catalogue on the left, the remote in the middle, the properties of the selected button on the right"></p>
+
+Four layouts come with the app – Classic, Compact, Horizontal and Media – and you can make any number of your own.
+
+<p align="center"><img src="docs/images/layouts.png" width="800" alt="The four built-in layouts: Classic, Compact, Horizontal and Media with a Now Playing card"></p>
+
+- Drag buttons, widgets and the apps of your Apple TV from the catalogue onto the remote. Drag them on the remote to move or swap them, and pull their handles to resize them. The remote shows the result before you let go; Escape cancels.
+- Elements snap to the middle of the remote and to each other, with yellow guides. Hold ⌘ to place them freely. The inspector on the right sets exact sizes, alignment, shape and action.
+- Pull the edges of the remote itself for any width and height; everything on it adapts. The plus buttons add a row or a column.
+- The touch area, the Apple TV's name and Back always stay on the remote, but can be moved and resized.
+- Create, duplicate, rename and delete layouts in the menu at the top. ⌘Z and ⇧⌘Z undo and redo, ⌘S saves, Cancel discards everything since the editor was opened.
+- The editor sends nothing to the Apple TV. Switch between layouts from the menu bar icon's right-click menu.
+
+Layouts are stored on this Mac, in the app's own folder.
 
 ## Requirements
 
@@ -45,7 +63,7 @@ Everything runs on your local network. There is no account, no server and no ana
 
 ## Install
 
-1. Download [TV-Remote-1.0.0.dmg](https://github.com/danya183521/TV-Remote/releases/download/v1.0.0/TV-Remote-1.0.0.dmg) and open it.
+1. Download [TV-Remote-1.1.0.dmg](https://github.com/danya183521/TV-Remote/releases/download/v1.1.0/TV-Remote-1.1.0.dmg) and open it.
 2. Drag TV Remote to the Applications folder.
 3. Open TV Remote from Applications. The first time, macOS refuses to open it, because the app is not notarised by Apple (see below). Open System Settings → Privacy & Security, scroll down to the message about TV Remote and click **Open Anyway**. This is needed once.
 
@@ -54,7 +72,7 @@ Everything runs on your local network. There is no account, no server and no ana
 To check the download, compare its SHA-256 with the one on the [release page](https://github.com/danya183521/TV-Remote/releases/latest):
 
 ```bash
-shasum -a 256 ~/Downloads/TV-Remote-1.0.0.dmg
+shasum -a 256 ~/Downloads/TV-Remote-1.1.0.dmg
 ```
 
 ### Why macOS warns about it
@@ -163,13 +181,16 @@ The project file is generated from `project.yml` with [XcodeGen](https://github.
 |---|---|
 | `itsytv/UI/RemoteScreenView.swift` | The main screen |
 | `itsytv/UI/AppController.swift` | Menu bar item, window, keyboard and focus |
+| `itsytv/UI/RemoteElements.swift` | The buttons and widgets a layout can hold |
+| `itsytv/Layout/` | The grid, editing, storage and undo, plain Swift with tests |
+| `itsytv/Editor/` | The layout editor |
 | `itsytv/Remote/` | Window placement and input routing, plain Swift with tests |
 | `itsytv/Utilities/MediaKeyTap.swift` | The media key event tap |
 | `itsytv/Resources/Localizable.xcstrings` | The Russian translation |
 | `scripts/` | Building the app and the disk image |
 | `Packages/itsytv-core/` | Discovery, pairing and the Apple TV protocols, from Itsytv |
 
-To look at the layout without an Apple TV, run a Debug build with the environment variable `ITSYTV_PREVIEW_LAYOUT=1`.
+To look at the layout without an Apple TV, run a Debug build with the environment variable `ITSYTV_PREVIEW_LAYOUT=1`. Add `ITSYTV_PREVIEW_TEMPLATE=media` (or `compact`, `horizontal`), `ITSYTV_PREVIEW_SIZE=520x520`, `ITSYTV_PREVIEW_PLAYING=1` or `ITSYTV_PREVIEW_EDITOR=1` for other layouts, sizes, sample playback and the editor.
 
 ## TV Remote and Itsytv
 
@@ -177,7 +198,7 @@ TV Remote is a fork of [Itsytv](https://github.com/nickustinov/itsytv-macos) by 
 
 TV Remote has its own bundle identifier (`local.tvremote.app`), preferences and Keychain service. It runs next to Itsytv and never reads Itsytv's pairings, so pair your Apple TV once more in TV Remote. Itsytv's update feed is turned off in TV Remote.
 
-Itsytv's Now Playing card is not on the main screen; its AppleScript commands, Shortcuts action and global hotkeys are still there. In AppleScript the app is called `TV Remote`.
+Itsytv's Now Playing card is a widget of the Media layout, and can be added to any other; its AppleScript commands, Shortcuts action and global hotkeys are still there. In AppleScript the app is called `TV Remote`.
 
 ## Known limits
 

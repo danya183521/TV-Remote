@@ -80,8 +80,8 @@ targetTemplates:
         PRODUCT_NAME: TV Remote
         GENERATE_INFOPLIST_FILE: false
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        MARKETING_VERSION: "1.0.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "1.1.0"
+        CURRENT_PROJECT_VERSION: "2"
         ENABLE_HARDENED_RUNTIME: true
 
 targets:
@@ -106,7 +106,7 @@ targets:
       - package: ItsytvCore
   # Logic tests without a host app: the menu bar app would start scanning for Apple TVs (and ask
   # for local network access) on every test run. The decision logic in itsytv/Onboarding and
-  # itsytv/Remote and the remote's keyboard shortcuts in itsytv/Shortcuts are plain Swift and
+  # itsytv/Remote, the layouts in itsytv/Layout and the keyboard shortcuts in itsytv/Shortcuts are plain Swift and
   # AppKit, compiled straight into the test bundle.
   itsytvTests:
     type: bundle.unit-test
@@ -116,6 +116,7 @@ targets:
       - path: itsytv/Onboarding
       - path: itsytv/Remote
       - path: itsytv/Shortcuts
+      - path: itsytv/Layout
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.itsytv.app.tests

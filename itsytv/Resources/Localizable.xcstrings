@@ -1,6 +1,96 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ copy": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ – копия"
+          }
+        }
+      }
+    },
+    "%@ is not on this Apple TV": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: нет на этой Apple TV"
+          }
+        }
+      }
+    },
+    "%@ – drag onto the remote or double-click": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ – перетащите на пульт или дважды щёлкните"
+          }
+        }
+      }
+    },
+    "%lld seconds": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld секунд"
+          }
+        }
+      }
+    },
+    "Action": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Действие"
+          }
+        }
+      }
+    },
+    "Add a column on the left": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить столбец слева"
+          }
+        }
+      }
+    },
+    "Add a column on the right": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить столбец справа"
+          }
+        }
+      }
+    },
+    "Add a row at the bottom": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить строку снизу"
+          }
+        }
+      }
+    },
+    "Add to Remote": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить на пульт"
+          }
+        }
+      }
+    },
     "AirPlay connection timed out": {
       "localizations": {
         "ru": {
@@ -41,6 +131,16 @@
         }
       }
     },
+    "Alignment": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выравнивание"
+          }
+        }
+      }
+    },
     "Allow media keys…": {
       "localizations": {
         "ru": {
@@ -51,12 +151,72 @@
         }
       }
     },
+    "Always on the Remote": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всегда на пульте"
+          }
+        }
+      }
+    },
+    "Always on the remote": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всегда на пульте"
+          }
+        }
+      }
+    },
     "Always on top": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Поверх остальных окон"
+          }
+        }
+      }
+    },
+    "Appearance": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вид"
+          }
+        }
+      }
+    },
+    "Apple TV Apps": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложения Apple TV"
+          }
+        }
+      }
+    },
+    "Apple TV app": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение Apple TV"
+          }
+        }
+      }
+    },
+    "Apple TV selection": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбор Apple TV"
           }
         }
       }
@@ -77,6 +237,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Приложения недоступны в tvOS 26.5"
+          }
+        }
+      }
+    },
+    "Arrangement": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расположение"
+          }
+        }
+      }
+    },
+    "Artist or channel": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Исполнитель или канал"
+          }
+        }
+      }
+    },
+    "Artwork": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обложка"
           }
         }
       }
@@ -111,6 +301,16 @@
         }
       }
     },
+    "Back %lld seconds": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад на %lld секунд"
+          }
+        }
+      }
+    },
     "Back 10 seconds": {
       "localizations": {
         "ru": {
@@ -131,6 +331,36 @@
         }
       }
     },
+    "Based on": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Основа"
+          }
+        }
+      }
+    },
+    "Based on “%@”": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На основе «%@»"
+          }
+        }
+      }
+    },
+    "Built-in layout": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встроенный макет"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "ru": {
@@ -147,6 +377,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Не видите значок? Возможно, строка меню заполнена или TV Remote выключен в «Системных настройках» → «Строка меню». Откройте TV Remote ещё раз из Spotlight или Finder, и пульт появится вверху экрана."
+          }
+        }
+      }
+    },
+    "Capsule": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Капсула"
+          }
+        }
+      }
+    },
+    "Center": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По центру"
+          }
+        }
+      }
+    },
+    "Centered": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По центру"
           }
         }
       }
@@ -177,6 +437,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выбрать Apple TV"
+          }
+        }
+      }
+    },
+    "Choose, create and manage layouts": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбор, создание и настройка макетов"
+          }
+        }
+      }
+    },
+    "Circle": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Круг"
+          }
+        }
+      }
+    },
+    "Classic": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Классический"
           }
         }
       }
@@ -251,6 +541,56 @@
         }
       }
     },
+    "Column": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Столбец"
+          }
+        }
+      }
+    },
+    "Columns": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Столбцы"
+          }
+        }
+      }
+    },
+    "Command": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Команда"
+          }
+        }
+      }
+    },
+    "Compact": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Компактный"
+          }
+        }
+      }
+    },
+    "Connect to your Apple TV to see its apps.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подключитесь к Apple TV, чтобы увидеть её приложения."
+          }
+        }
+      }
+    },
     "Connecting...": {
       "localizations": {
         "ru": {
@@ -271,6 +611,36 @@
         }
       }
     },
+    "Content": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Содержимое"
+          }
+        }
+      }
+    },
+    "Customize Remote": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настройка пульта"
+          }
+        }
+      }
+    },
+    "Customize Remote…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Настроить пульт…"
+          }
+        }
+      }
+    },
     "Decryption failed during verify": {
       "localizations": {
         "ru": {
@@ -281,12 +651,52 @@
         }
       }
     },
+    "Delete Layout": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить макет"
+          }
+        }
+      }
+    },
+    "Diameter": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диаметр"
+          }
+        }
+      }
+    },
+    "Discard the changes and close": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отказаться от изменений и закрыть"
+          }
+        }
+      }
+    },
     "Dismiss": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Закрыть"
+          }
+        }
+      }
+    },
+    "Don’t Save": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не сохранять"
           }
         }
       }
@@ -307,6 +717,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "Перетаскивайте для навигации, клик — выбор"
+          }
+        }
+      }
+    },
+    "Drag to resize the remote": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потяните, чтобы изменить размер пульта"
+          }
+        }
+      }
+    },
+    "Duplicate": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дублировать"
+          }
+        }
+      }
+    },
+    "Duplicate Layout": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дублировать макет"
+          }
+        }
+      }
+    },
+    "Empty": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пустой"
           }
         }
       }
@@ -341,12 +791,52 @@
         }
       }
     },
+    "Fast-forward": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемотка вперёд"
+          }
+        }
+      }
+    },
+    "Fit to Window": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По размеру окна"
+          }
+        }
+      }
+    },
+    "Forward %lld seconds": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вперёд на %lld секунд"
+          }
+        }
+      }
+    },
     "Forward 10 seconds": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Вперёд на 10 секунд"
+          }
+        }
+      }
+    },
+    "From %lld × %lld to %lld × %lld points – what the elements need and what your screen has room for.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "От %lld × %lld до %lld × %lld пунктов: сколько нужно элементам и сколько помещается на экране."
           }
         }
       }
@@ -367,6 +857,106 @@
           "stringUnit": {
             "state": "translated",
             "value": "Понятно"
+          }
+        }
+      }
+    },
+    "Grid": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сетка"
+          }
+        }
+      }
+    },
+    "Height": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Высота"
+          }
+        }
+      }
+    },
+    "Hold for the options of the selected item.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удерживайте, чтобы открыть меню выбранного объекта."
+          }
+        }
+      }
+    },
+    "Hold to go to the Home Screen.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удерживайте, чтобы перейти на экран «Домой»."
+          }
+        }
+      }
+    },
+    "Hold to open Control Center.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удерживайте, чтобы открыть Пункт управления."
+          }
+        }
+      }
+    },
+    "Hold to repeat.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удерживайте для повтора."
+          }
+        }
+      }
+    },
+    "Horizontal": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Горизонтальный"
+          }
+        }
+      }
+    },
+    "Icon size": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Размер значка"
+          }
+        }
+      }
+    },
+    "Inspector": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Инспектор"
+          }
+        }
+      }
+    },
+    "Interval": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Интервал"
           }
         }
       }
@@ -431,6 +1021,16 @@
         }
       }
     },
+    "Keyboard": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Клавиатура"
+          }
+        }
+      }
+    },
     "Keyboard shortcuts": {
       "localizations": {
         "ru": {
@@ -461,12 +1061,42 @@
         }
       }
     },
+    "Layout": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Макет"
+          }
+        }
+      }
+    },
     "Left": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Влево"
+          }
+        }
+      }
+    },
+    "Left in the free room": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "К левому краю свободного места"
+          }
+        }
+      }
+    },
+    "Load Apps": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузить приложения"
           }
         }
       }
@@ -501,6 +1131,16 @@
         }
       }
     },
+    "Media": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Медиа"
+          }
+        }
+      }
+    },
     "Menu Bar Settings": {
       "localizations": {
         "ru": {
@@ -511,12 +1151,52 @@
         }
       }
     },
+    "Move down": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить ниже"
+          }
+        }
+      }
+    },
+    "Move up": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить выше"
+          }
+        }
+      }
+    },
     "Mute": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Выключить звук"
+          }
+        }
+      }
+    },
+    "My Layout": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мой макет"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Имя"
           }
         }
       }
@@ -541,12 +1221,42 @@
         }
       }
     },
+    "New Layout": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый макет"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Следующий"
+          }
+        }
+      }
+    },
     "No challenge received from Apple TV": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Apple TV не прислала запрос на проверку"
+          }
+        }
+      }
+    },
+    "No paired Apple TV is on the network.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В сети нет сопряжённых Apple TV."
           }
         }
       }
@@ -561,12 +1271,62 @@
         }
       }
     },
+    "No room here": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь нет места"
+          }
+        }
+      }
+    },
     "None": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Нет"
+          }
+        }
+      }
+    },
+    "Nothing is playing": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего не играет"
+          }
+        }
+      }
+    },
+    "Now Playing": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сейчас играет"
+          }
+        }
+      }
+    },
+    "On the remote": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже на пульте"
+          }
+        }
+      }
+    },
+    "One control for both directions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одна кнопка для обоих направлений"
           }
         }
       }
@@ -601,12 +1361,32 @@
         }
       }
     },
+    "Opens": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открывает"
+          }
+        }
+      }
+    },
     "Opens the remote for an Apple TV": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Открывает пульт для Apple TV"
+          }
+        }
+      }
+    },
+    "Other elements will make room": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другие элементы подвинутся"
           }
         }
       }
@@ -661,6 +1441,16 @@
         }
       }
     },
+    "Pin": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрепить"
+          }
+        }
+      }
+    },
     "Play / Pause": {
       "localizations": {
         "ru": {
@@ -677,6 +1467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Воспроизведение"
+          }
+        }
+      }
+    },
+    "Playback buttons": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопки воспроизведения"
           }
         }
       }
@@ -711,12 +1511,102 @@
         }
       }
     },
+    "Preview zoom. The remote itself keeps its size.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Масштаб просмотра. Размер самого пульта не меняется."
+          }
+        }
+      }
+    },
+    "Previous": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Предыдущий"
+          }
+        }
+      }
+    },
+    "Progress": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прогресс"
+          }
+        }
+      }
+    },
+    "Proportions": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пропорции"
+          }
+        }
+      }
+    },
     "Quit": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Завершить"
+          }
+        }
+      }
+    },
+    "Redo": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторить действие"
+          }
+        }
+      }
+    },
+    "Refresh": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить"
+          }
+        }
+      }
+    },
+    "Release to place": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отпустите, чтобы разместить"
+          }
+        }
+      }
+    },
+    "Release to replace": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отпустите, чтобы заменить"
+          }
+        }
+      }
+    },
+    "Release to swap": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отпустите, чтобы поменять местами"
           }
         }
       }
@@ -731,12 +1621,82 @@
         }
       }
     },
+    "Remove": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить"
+          }
+        }
+      }
+    },
     "Remove hotkey": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Удалить горячую клавишу"
+          }
+        }
+      }
+    },
+    "Rename": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переименовать"
+          }
+        }
+      }
+    },
+    "Rename Layout": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переименовать макет"
+          }
+        }
+      }
+    },
+    "Rename…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переименовать…"
+          }
+        }
+      }
+    },
+    "Reset Layout": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сбросить макет"
+          }
+        }
+      }
+    },
+    "Reset to “%@”": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть к виду «%@»"
+          }
+        }
+      }
+    },
+    "Resize the remote": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изменить размер пульта"
           }
         }
       }
@@ -761,6 +1721,16 @@
         }
       }
     },
+    "Rewind": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перемотка назад"
+          }
+        }
+      }
+    },
     "Right": {
       "localizations": {
         "ru": {
@@ -771,12 +1741,72 @@
         }
       }
     },
+    "Right in the free room": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "К правому краю свободного места"
+          }
+        }
+      }
+    },
+    "Room for Elements": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Место для элементов"
+          }
+        }
+      }
+    },
+    "Row": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строка"
+          }
+        }
+      }
+    },
+    "Row height": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Высота строки"
+          }
+        }
+      }
+    },
+    "Rows": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Строки"
+          }
+        }
+      }
+    },
     "Save": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Сохранить"
+          }
+        }
+      }
+    },
+    "Save the changes to your layouts?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить изменения в макетах?"
           }
         }
       }
@@ -811,12 +1841,42 @@
         }
       }
     },
+    "Search elements": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск элементов"
+          }
+        }
+      }
+    },
     "Select": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Выбор"
+          }
+        }
+      }
+    },
+    "Select an element to change it, or drag a new one from the left.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выберите элемент, чтобы изменить его, или перетащите новый слева."
+          }
+        }
+      }
+    },
+    "Select on the remote": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выделить на пульте"
           }
         }
       }
@@ -837,6 +1897,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Настройки"
+          }
+        }
+      }
+    },
+    "Shape": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Форма"
           }
         }
       }
@@ -871,6 +1941,16 @@
         }
       }
     },
+    "Show grid": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать сетку"
+          }
+        }
+      }
+    },
     "Show in Dock": {
       "localizations": {
         "ru": {
@@ -891,12 +1971,52 @@
         }
       }
     },
+    "Show name": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать название"
+          }
+        }
+      }
+    },
+    "Show or hide the inspector": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать или скрыть инспектор"
+          }
+        }
+      }
+    },
     "Show shortcut hints": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Показывать подсказки клавиш"
+          }
+        }
+      }
+    },
+    "Shown when the button is wide enough": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Появляется, когда кнопка достаточно широкая"
+          }
+        }
+      }
+    },
+    "Shows what the app on the Apple TV reports.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывает то, что сообщает приложение на Apple TV."
           }
         }
       }
@@ -911,12 +2031,82 @@
         }
       }
     },
+    "Size and Position": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Размер и положение"
+          }
+        }
+      }
+    },
+    "Size of the Remote": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Размер пульта"
+          }
+        }
+      }
+    },
+    "Size of the remote in points": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Размер пульта в пунктах"
+          }
+        }
+      }
+    },
+    "Skip buttons": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопки перемотки"
+          }
+        }
+      }
+    },
     "Software updates": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Обновления ПО"
+          }
+        }
+      }
+    },
+    "Sound": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Звук"
+          }
+        }
+      }
+    },
+    "Square": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Квадрат"
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Система"
           }
         }
       }
@@ -971,6 +2161,96 @@
         }
       }
     },
+    "Tall": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Высокий"
+          }
+        }
+      }
+    },
+    "The app that is playing may not support this.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение, которое сейчас играет, может это не поддерживать."
+          }
+        }
+      }
+    },
+    "The layouts could not be saved": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось сохранить макеты"
+          }
+        }
+      }
+    },
+    "The list from the last connection.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Список с последнего подключения."
+          }
+        }
+      }
+    },
+    "The name needs a button at least 46 points high.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Для названия нужна кнопка высотой от 46 пунктов."
+          }
+        }
+      }
+    },
+    "They appear while the app that is playing supports them.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Появляются, когда их поддерживает приложение, которое сейчас играет."
+          }
+        }
+      }
+    },
+    "This app isn’t on the Apple TV any more.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этого приложения больше нет на Apple TV."
+          }
+        }
+      }
+    },
+    "Title of the video": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название ролика"
+          }
+        }
+      }
+    },
+    "Title, artwork and progress": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Название, обложка и прогресс"
+          }
+        }
+      }
+    },
     "Too many attempts – try again later": {
       "localizations": {
         "ru": {
@@ -1007,6 +2287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Включите его там (или выключите ненужные значки) либо оставьте TV Remote в Dock — нажмите его в любой момент, чтобы открыть пульт."
+          }
+        }
+      }
+    },
+    "Turn it on there, or turn off icons you don’t need.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включите его там или выключите ненужные значки."
           }
         }
       }
@@ -1071,6 +2361,26 @@
         }
       }
     },
+    "Undo": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменить действие"
+          }
+        }
+      }
+    },
+    "Unknown title": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без названия"
+          }
+        }
+      }
+    },
     "Unpair": {
       "localizations": {
         "ru": {
@@ -1101,6 +2411,16 @@
         }
       }
     },
+    "Unsaved changes": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Есть несохранённые изменения"
+          }
+        }
+      }
+    },
     "Up": {
       "localizations": {
         "ru": {
@@ -1117,6 +2437,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Используйте ⌘, ⌥, ⌃, ⇧ с клавишей"
+          }
+        }
+      }
+    },
+    "Volume": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Громкость"
           }
         }
       }
@@ -1161,6 +2491,46 @@
         }
       }
     },
+    "Wide": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Широкий"
+          }
+        }
+      }
+    },
+    "Widget": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виджет"
+          }
+        }
+      }
+    },
+    "Widgets": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виджеты"
+          }
+        }
+      }
+    },
+    "Width": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ширина"
+          }
+        }
+      }
+    },
     "Wrong PIN": {
       "localizations": {
         "ru": {
@@ -1171,12 +2541,52 @@
         }
       }
     },
+    "Your changes will be lost if you don’t save them.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Если не сохранить изменения, они будут потеряны."
+          }
+        }
+      }
+    },
+    "Zoom in": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увеличить"
+          }
+        }
+      }
+    },
+    "Zoom out": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уменьшить"
+          }
+        }
+      }
+    },
     "not on the network": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "нет в сети"
+          }
+        }
+      }
+    },
+    "pt": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "пт"
           }
         }
       }

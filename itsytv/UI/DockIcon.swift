@@ -5,9 +5,13 @@ import AppKit
 enum DockIcon {
     static let key = "showInDock"
 
-    static var isOn: Bool { UserDefaults.standard.bool(forKey: key) }
+    /// TV Remote is a menu bar app only: no Dock icon and no place in ⌘Tab, whatever was saved before.
+    static var isAvailable: Bool { Bundle.main.bundleIdentifier == AppDelegate.upstreamBundleID }
+
+    static var isOn: Bool { isAvailable && UserDefaults.standard.bool(forKey: key) }
 
     static func set(_ on: Bool) {
+        guard isAvailable else { return }
         UserDefaults.standard.set(on, forKey: key)
         apply()
     }
