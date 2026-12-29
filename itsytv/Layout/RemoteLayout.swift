@@ -14,6 +14,14 @@ struct GridRect: Codable, Hashable {
         self.rows = rows
     }
 
+    /// Numbers from a damaged file are brought into a range that can be added up without overflowing;
+    /// `repaired` then finds the element a place.
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        func value(_ key: CodingKeys) throws -> Int { min(max(try container.decode(Int.self, forKey: key), -1000), 1000) }
+        self.init(try value(.column), try value(.row), try value(.columns), try value(.rows))
+    }
+
     var maxColumn: Int { column + columns }
     var maxRow: Int { row + rows }
 

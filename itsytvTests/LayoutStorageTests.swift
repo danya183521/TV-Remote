@@ -145,6 +145,25 @@ final class LayoutStorageTests: XCTestCase {
         XCTAssertEqual(library["custom"]?.problems, [])
     }
 
+    func testAbsurdNumbersDontCrash() throws {
+        for number in [Int.max, Int.min, 5_000_000_000, -1] {
+            for key in ["column", "row", "columns", "rows"] {
+                var object = try JSONSerialization.jsonObject(with: LayoutFile.encode(edited())) as! [String: Any]
+                var layouts = object["layouts"] as! [[String: Any]]
+                var items = layouts[4]["items"] as! [[String: Any]]
+                for index in items.indices {
+                    var rect = items[index]["rect"] as! [String: Any]
+                    rect[key] = number
+                    items[index]["rect"] = rect
+                }
+                layouts[4]["items"] = items
+                object["layouts"] = layouts
+                let library = try LayoutFile.decode(JSONSerialization.data(withJSONObject: object))
+                for layout in library.layouts { XCTAssertEqual(layout.problems, [], "\(key) \(number)") }
+            }
+        }
+    }
+
     func testADamagedFileIsNotTakenForABackup() throws {
         try storage.save(edited())
         try write("garbage", to: storage.file)

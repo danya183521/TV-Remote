@@ -96,6 +96,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return false
     }
 
+    /// Quitting with changes in the layout editor asks about them first.
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let appController, appController.hasUnsavedLayouts else { return .terminateNow }
+        // The answer to the sheet comes later, from the event loop.
+        let asked = appController.askAboutUnsavedLayouts { sender.reply(toApplicationShouldTerminate: $0) }
+        return asked ? .terminateLater : .terminateCancel
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         appController?.cleanup()
     }

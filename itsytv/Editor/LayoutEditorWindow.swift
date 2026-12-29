@@ -114,6 +114,16 @@ final class LayoutEditorWindow: NSObject, NSWindowDelegate {
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         guard model.hasChanges else { return true }
+        _ = askAboutChanges { _ in }
+        return false
+    }
+
+    /// Save, Don't Save or Cancel. The first two close the editor.
+    /// - Parameter done: false after Cancel, or when the layouts could not be saved.
+    /// - Returns: false if another sheet is open; `done` isn't called then.
+    func askAboutChanges(done: @escaping (Bool) -> Void) -> Bool {
+        // One question at a time, also when ⌘Q comes on top of the close button.
+        guard window.attachedSheet == nil else { return false }
         let alert = NSAlert()
         alert.messageText = L("Save the changes to your layouts?")
         alert.informativeText = L("Your changes will be lost if you don’t save them.")
@@ -124,14 +134,20 @@ final class LayoutEditorWindow: NSObject, NSWindowDelegate {
         discard.keyEquivalent = "d"
         discard.keyEquivalentModifierMask = .command
         alert.beginSheetModal(for: window) { [weak self] response in
-            guard let self else { return }
+            guard let self else { return done(true) }
             switch response {
-            case .alertFirstButtonReturn: if self.save() { self.window.close() }
-            case .alertThirdButtonReturn: self.cancel()
-            default: break
+            case .alertFirstButtonReturn:
+                let saved = self.save()
+                if saved { self.window.close() }
+                done(saved)
+            case .alertThirdButtonReturn:
+                self.cancel()
+                done(true)
+            default:
+                done(false)
             }
         }
-        return false
+        return true
     }
 
     func windowDidBecomeKey(_ notification: Notification) { onKeyChange() }

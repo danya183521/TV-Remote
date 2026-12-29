@@ -22,6 +22,9 @@ final class AppController: NSObject, NSMenuDelegate {
     /// The editor put the remote away, or connected on its own to read the apps: undone when it closes.
     private var editorHidPanel = false
     private var editorConnected = false
+    /// Whether a paired Apple TV is on the network. Looked up when that can have changed and not on
+    /// every tick: it reads the Keychain, and an app with a new signature is asked for a password there.
+    private var editorCanConnect = false
     private var observation: AnyCancellable?
     private var panel: NSPanel?
     private var remoteWindow = RemoteWindow()
@@ -407,6 +410,7 @@ final class AppController: NSObject, NSMenuDelegate {
         if currentStatus != .pairing { pairingItem = nil }
         updateNearestListening()
         updateInputCapture()
+        if editor != nil { editorCanConnect = deviceToOpen != nil }
 
         switch currentStatus {
         case .disconnected:
@@ -891,6 +895,7 @@ final class AppController: NSObject, NSMenuDelegate {
             onKeyChange: { [weak self] in self?.updateInputCapture() },
             onClose: { [weak self] in self?.editorClosed() })
         self.editor = editor
+        editorCanConnect = deviceToOpen != nil
         updateEditorApps()
         // The remote would lie on top of the editor and take the first clicks. The connection stays.
         if let panel, panel.isVisible {
@@ -899,6 +904,16 @@ final class AppController: NSObject, NSMenuDelegate {
         }
         editor.show()
         updateInputCapture()
+    }
+
+    var hasUnsavedLayouts: Bool { editor?.model.hasChanges ?? false }
+
+    /// - Parameter done: Whether the app may quit.
+    /// - Returns: false if nothing could be asked, and `done` won't be called.
+    func askAboutUnsavedLayouts(done: @escaping (Bool) -> Void) -> Bool {
+        guard let editor else { return false }
+        editor.show()
+        return editor.askAboutChanges(done: done)
     }
 
     private func editorClosed() {
@@ -936,7 +951,7 @@ final class AppController: NSObject, NSMenuDelegate {
         let status: LayoutEditorApps.Status = switch manager.connectionStatus {
         case .connected: .connected
         case .connecting: .connecting
-        default: deviceToOpen == nil ? .unreachable : .disconnected
+        default: editorCanConnect ? .disconnected : .unreachable
         }
         apps.update(appsCache.apps(for: manager.connectedDeviceID), status: status)
     }
