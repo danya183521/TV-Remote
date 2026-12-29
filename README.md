@@ -1,18 +1,28 @@
-<p align="center"><img src="docs/images/icon.png" width="128" alt="TV Remote icon"></p>
+<p align="center"><img src="docs/images/icon.png" width="92" alt=""></p>
 
-# TV Remote for Mac
+<h1 align="center">TV Remote for Mac</h1>
 
-<p align="center"><a href="https://github.com/danya183521/TV-Remote/releases/latest/download/TV-Remote-1.0.0.dmg"><img src="https://img.shields.io/badge/Download-TV%20Remote%201.0.0%20for%20Mac-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download TV Remote 1.0.0 for Mac"></a></p>
+<p align="center">A free, open-source Apple TV remote in your macOS menu bar.<br>Swipe on your trackpad, type with your keyboard, and pause with your Mac’s media keys.</p>
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![macOS 14+](https://img.shields.io/badge/macOS-14%2B-brightgreen.svg)](https://www.apple.com/macos/)
-[![Swift 5.10](https://img.shields.io/badge/swift-5.10-orange.svg)](https://swift.org)
+<p align="center">
+  <a href="https://github.com/danya183521/TV-Remote/releases/download/v1.0.0/TV-Remote-1.0.0.dmg"><img src="https://img.shields.io/badge/Download_for_Mac-DMG-007AFF?style=for-the-badge&logo=apple&logoColor=white" alt="Download TV Remote for Mac (DMG)"></a>
+</p>
 
-An Apple TV remote in the Mac menu bar that looks and works like the Apple TV Remote on iPhone. Click the icon, swipe on the touch area, press Space to pause. The Mac's own media keys can control the Apple TV too, and only the Apple TV.
+<p align="center">
+  <a href="https://github.com/danya183521/TV-Remote/releases/latest"><img src="https://img.shields.io/github/v/release/danya183521/TV-Remote" alt="Latest release"></a>
+  <a href="https://github.com/danya183521/TV-Remote/releases"><img src="https://img.shields.io/github/downloads/danya183521/TV-Remote/total" alt="Release asset downloads"></a>
+  <a href="https://github.com/danya183521/TV-Remote/stargazers"><img src="https://img.shields.io/github/stars/danya183521/TV-Remote?style=flat" alt="GitHub stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
 
-TV Remote is a fork of [Itsytv](https://github.com/nickustinov/itsytv-macos) by Nick Ustinov. Discovery, pairing and every command come from Itsytv and its [itsytv-core](https://github.com/nickustinov/itsytv-core) library; TV Remote adds a new main screen and keyboard handling on top.
+<p align="center">macOS 14+ · Apple silicon and Intel · English and Russian<br>
+<a href="#install">Install &amp; first launch</a> · <a href="#pair-your-apple-tv">Pair your Apple TV</a> · <a href="#keyboard">Keyboard shortcuts</a></p>
 
-<p align="center"><img src="docs/images/remote.png" width="340" alt="The TV Remote window: Mute, the Apple TV's name and Power on top, a large touch area, Play/Pause, Back and TV, a volume control and a row of tools"></p>
+## Pause the TV while your Mac keeps playing
+
+Enable media keys, then open the remote and connect to your Apple TV. Press Play/Pause to control the TV while music keeps playing on your Mac. Click back into another app and the keys return to your Mac, even if the remote stays pinned.
+
+<p align="center"><img src="docs/images/remote.png" width="270" alt="The TV Remote window: Mute, the Apple TV's name and Power on top, a large touch area, Play/Pause, Back and TV, a volume control and a row of tools"></p>
 
 ## What it does
 
@@ -35,7 +45,7 @@ Everything runs on your local network. There is no account, no server and no ana
 
 ## Install
 
-1. Download [TV-Remote-1.0.0.dmg](https://github.com/danya183521/TV-Remote/releases/latest/download/TV-Remote-1.0.0.dmg) and open it.
+1. Download [TV-Remote-1.0.0.dmg](https://github.com/danya183521/TV-Remote/releases/download/v1.0.0/TV-Remote-1.0.0.dmg) and open it.
 2. Drag TV Remote to the Applications folder.
 3. Open TV Remote from Applications. The first time, macOS refuses to open it, because the app is not notarised by Apple (see below). Open System Settings → Privacy & Security, scroll down to the message about TV Remote and click **Open Anyway**. This is needed once.
 
@@ -162,6 +172,8 @@ The project file is generated from `project.yml` with [XcodeGen](https://github.
 To look at the layout without an Apple TV, run a Debug build with the environment variable `ITSYTV_PREVIEW_LAYOUT=1`.
 
 ## TV Remote and Itsytv
+
+TV Remote is a fork of [Itsytv](https://github.com/nickustinov/itsytv-macos) by Nick Ustinov. Discovery, pairing and every command come from Itsytv and its [itsytv-core](https://github.com/nickustinov/itsytv-core) library; TV Remote adds a new main screen and keyboard handling on top.
 
 TV Remote has its own bundle identifier (`local.tvremote.app`), preferences and Keychain service. It runs next to Itsytv and never reads Itsytv's pairings, so pair your Apple TV once more in TV Remote. Itsytv's update feed is turned off in TV Remote.
 
