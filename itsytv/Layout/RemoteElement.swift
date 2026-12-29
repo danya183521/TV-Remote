@@ -216,10 +216,35 @@ struct RemoteElementOptions: Codable, Hashable {
     }
 }
 
+/// How far an element stays inside its cells, or – where a circle next to it leaves room – reaches
+/// past them. In parts of a cell and its gap, so that it keeps its place when the remote changes size.
+/// nil is the edge of the cells.
+struct CellInsets: Codable, Hashable {
+    var leading: Double?
+    var trailing: Double?
+    var top: Double?
+    var bottom: Double?
+
+    static let none = CellInsets()
+
+    /// Without the parts that reach past the cells: they only made sense next to one neighbour.
+    var inside: CellInsets {
+        func keep(_ value: Double?) -> Double? { value.flatMap { $0 > 0 ? $0 : nil } }
+        return CellInsets(leading: keep(leading), trailing: keep(trailing), top: keep(top), bottom: keep(bottom))
+    }
+
+    /// Values no edit can produce.
+    fileprivate var repaired: CellInsets {
+        func keep(_ value: Double?) -> Double? { value.flatMap { $0.isFinite && abs($0) < 60 ? $0 : nil } }
+        return CellInsets(leading: keep(leading), trailing: keep(trailing), top: keep(top), bottom: keep(bottom))
+    }
+}
+
 struct RemoteItem: Codable, Hashable, Identifiable {
     var id: String
     var kind: RemoteElementKind
     var rect: GridRect
+    var insets = CellInsets.none
     var options: RemoteElementOptions
 
     init(id: String = UUID().uuidString, _ kind: RemoteElementKind, _ rect: GridRect,
@@ -230,13 +255,14 @@ struct RemoteItem: Codable, Hashable, Identifiable {
         self.options = options
     }
 
-    private enum CodingKeys: String, CodingKey { case id, kind, rect, options }
+    private enum CodingKeys: String, CodingKey { case id, kind, rect, insets, options }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         id = try container.decode(String.self, forKey: .id)
         kind = try container.decode(RemoteElementKind.self, forKey: .kind)
         rect = try container.decode(GridRect.self, forKey: .rect)
+        insets = ((try? container.decodeIfPresent(CellInsets.self, forKey: .insets)) ?? CellInsets.none).repaired
         options = (try? container.decodeIfPresent(RemoteElementOptions.self, forKey: .options)) ?? RemoteElementOptions()
     }
 }

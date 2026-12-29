@@ -7,15 +7,19 @@ struct InspectorView: View {
     let apps: LayoutEditorApps
 
     var body: some View {
-        Form {
-            if let item = model.selected {
-                ItemInspector(model: model, apps: apps, item: item)
-            } else {
-                RemoteInspector(model: model)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if let item = model.selected {
+                    // Another element gets fields of its own, not the text typed for the last one.
+                    ItemInspector(model: model, apps: apps, item: item).id(item.id)
+                } else {
+                    RemoteInspector(model: model)
+                }
             }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
         }
-        .formStyle(.grouped)
-        .controlSize(.small)
+        .modifier(HardTopEdge())
     }
 }
 
@@ -23,21 +27,42 @@ private func editorAnimation(_ change: () -> Bool) {
     if !withAnimation(LayoutCanvasState.motion, change) { NSSound.beep() }
 }
 
-/// A number with a stepper that asks the layout before it changes.
-private struct CellStepper: View {
-    let title: LocalizedStringKey
-    let value: Int
-    /// The change by one cell, or nil when it isn't possible.
-    let change: (Int) -> Bool
+private struct FullWidthPicker: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content.buttonSizing(.flexible)
+        } else {
+            content.frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// What the inspector is about.
+private struct InspectorHeader<Icon: View>: View {
+    let title: String
+    let subtitle: String?
+    var isLocked = false
+    @ViewBuilder let icon: () -> Icon
 
     var body: some View {
-        LabeledContent(title) {
-            HStack(spacing: 6) {
-                Text(verbatim: "\(value)").monospacedDigit().foregroundStyle(.primary)
-                Stepper(title) { editorAnimation { change(1) } } onDecrement: { editorAnimation { change(-1) } }
-                    .labelsHidden()
+        HStack(spacing: 12) {
+            icon()
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: title).font(.system(size: 14, weight: .semibold)).lineLimit(2)
+                if let subtitle {
+                    HStack(spacing: 4) {
+                        if isLocked { Image(systemName: "lock.fill").font(.system(size: 9)) }
+                        Text(verbatim: subtitle).lineLimit(1)
+                    }
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                }
             }
+            Spacer(minLength: 0)
         }
+        .padding(.top, 14)
+        .padding(.bottom, 14)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -51,100 +76,221 @@ private struct ItemInspector: View {
     private var options: RemoteElementOptions { item.options }
 
     var body: some View {
-        Section {
-            HStack(spacing: 11) {
-                icon
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(item.kind.title).font(.headline).lineLimit(2)
-                    if item.kind.isRequired {
-                        Label("Always on the remote", systemImage: "lock.fill")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
+        header
+        arrangement
+        appearance
+        action
+        if !item.kind.isRequired {
+            Divider()
+            HStack(spacing: 8) {
+                InspectorButton("Duplicate", symbol: "plus.square.on.square") { editorAnimation(model.duplicateSelected) }
+                    .help(L("Duplicate") + " (⌘D)")
+                InspectorButton("Remove", symbol: "trash", role: .destructive) { editorAnimation(model.removeSelected) }
+                    .help(L("Remove") + " (⌫)")
             }
-            if case .app(let app) = item.kind, !apps.apps.isEmpty, !apps.apps.contains(where: { $0.bundleID == app.bundleID }) {
-                Label("This app isn’t on the Apple TV any more.", systemImage: "exclamationmark.triangle.fill")
-                    .font(.caption)
-                    .foregroundStyle(.orange)
+            .padding(.top, 14)
+        }
+    }
+
+    @ViewBuilder
+    private var header: some View {
+        InspectorHeader(title: item.kind.title, subtitle: subtitle, isLocked: item.kind.isRequired) {
+            if case .app(let app) = item.kind {
+                RemoteAppIcon(app: app)
+                    .frame(width: 58, height: 36)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            } else {
+                Image(systemName: item.kind.symbol)
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(.white)
+                    .frame(width: 40, height: 40)
+                    .background(Circle().fill(Color(white: 0.24)))
+                    .overlay(Circle().strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
             }
         }
-        action
-        placement
-        appearance
-        if !item.kind.isRequired {
-            Section {
-                Button("Duplicate") { editorAnimation(model.duplicateSelected) }
-                Button("Remove", role: .destructive) { editorAnimation(model.removeSelected) }
+        if case .app(let app) = item.kind, !apps.apps.isEmpty, !apps.apps.contains(where: { $0.bundleID == app.bundleID }) {
+            Label("This app isn’t on the Apple TV any more.", systemImage: "exclamationmark.triangle.fill")
+                .font(.system(size: 11))
+                .foregroundStyle(.orange)
+                .padding(.bottom, 12)
+        }
+    }
+
+    private var subtitle: String? {
+        if item.kind.isRequired { return L("Always on the remote") }
+        return switch item.kind {
+        case .button(let command): Self.commands.first { $0.commands.contains(command) }.map { L($0.title) }
+        case .app: L("Apple TV app")
+        default: L("Widget")
+        }
+    }
+
+    // MARK: Size and place
+
+    private var arrangement: some View {
+        InspectorSection("Arrangement") {
+            HStack(spacing: 8) {
+                SymbolSegments(choices: Self.places, selection: model.shown.alignment(of: item.id), isEnabled: model.shown.canAlign(item.id)) { place in
+                    editorAnimation { model.edit { $0.aligning(item.id, place) } }
+                }
+                SymbolSegments(choices: Self.moves, selection: nil) { rows in
+                    editorAnimation { model.nudgeSelected(columns: 0, rows: rows) }
+                }
+                .frame(width: 72)
+            }
+            if item.isCircle { circleSize } else { size }
+            if item.rect.rows == 1, !model.layout.hasRowsToItself(item.id) || item.isCircle, model.shown.rows.indices.contains(item.rect.row) {
+                rowHeight
+            }
+        }
+    }
+
+    private static let places: [SymbolSegments<RemoteElementOptions.Alignment>.Choice] = [
+        .init(value: .leading, symbol: "align.horizontal.left", title: "Left in the free room"),
+        .init(value: .center, symbol: "align.horizontal.center", title: "Centered"),
+        .init(value: .trailing, symbol: "align.horizontal.right", title: "Right in the free room"),
+    ]
+
+    private static let moves: [SymbolSegments<Int>.Choice] = [
+        .init(value: -1, symbol: "arrow.up", title: "Move up"),
+        .init(value: 1, symbol: "arrow.down", title: "Move down"),
+    ]
+
+    private var frame: CGRect { model.shown.frames()[item.id] ?? .zero }
+
+    private var size: some View {
+        HStack(spacing: 10) {
+            MeasureField("Width", value: frame.width, range: model.shown.widths(of: item.id), unit: L("pt")) { new in
+                editorAnimation { model.edit(key: "width-\(item.id)") { $0.resizing(item.id, width: new) } }
+            }
+            MeasureField("Height", value: frame.height, range: model.shown.heights(of: item.id, limit: model.limit), unit: L("pt")) { new in
+                editorAnimation { model.edit(key: "height-\(item.id)") { $0.resizing(item.id, height: new, limit: model.limit) } }
             }
         }
     }
 
     @ViewBuilder
-    private var icon: some View {
-        if case .app(let app) = item.kind {
-            RemoteAppIcon(app: app)
-                .frame(width: 50, height: 32)
-                .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-        } else {
-            Image(systemName: item.kind.symbol)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(.white)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(Color(white: 0.26)))
+    private var circleSize: some View {
+        let range = model.shown.widths(of: item.id)
+        if range.upperBound - range.lowerBound > 1 {
+            InspectorSlider("Diameter", value: frame.width, range: range, label: points(frame.width)) { new in
+                _ = model.edit(key: "diameter-\(item.id)") { $0.resizing(item.id, width: new.rounded()) }
+            }
         }
     }
 
-    // MARK: Command
+    private var rowHeight: some View {
+        let height = model.shown.rows[item.rect.row].height
+        return InspectorSlider("Row height", value: height, range: 28...140, label: points(height)) { new in
+            _ = model.edit(key: "row-\(item.rect.row)") { $0.settingRowHeight(item.rect.row, to: new.rounded(), limit: model.limit) }
+        }
+    }
+
+    private func points(_ value: Double) -> String { "\(Int(value.rounded())) \(L("pt"))" }
+
+    // MARK: Appearance
+
+    @ViewBuilder
+    private var appearance: some View {
+        switch item.kind {
+        case .button(let command):
+            InspectorSection("Appearance") {
+                HStack(spacing: 10) {
+                    PictureTile(title: "Circle", isChosen: options.shape == .circle, action: { setShape(.circle) }) {
+                        shapePicture(Circle(), width: 28, command: command)
+                    }
+                    PictureTile(title: "Capsule", isChosen: options.shape == .capsule, action: { setShape(.capsule) }) {
+                        shapePicture(Capsule(), width: 58, command: command)
+                    }
+                }
+                iconSize
+                if options.shape == .capsule {
+                    InspectorSwitch("Show name", isOn: option(\.showsLabel))
+                        .help("Shown when the button is wide enough")
+                }
+            }
+        case .volume:
+            InspectorSection("Appearance") { iconSize }
+        case .app:
+            InspectorSection("Appearance") {
+                InspectorSwitch("Show name", isOn: option(\.showsLabel))
+                if options.showsLabel, frame.height < 46 {
+                    InspectorNote("The name needs a button at least 46 points high.")
+                }
+            }
+        default:
+            EmptyView()
+        }
+    }
+
+    private func setShape(_ shape: RemoteElementOptions.Shape) {
+        editorAnimation { model.editItem(item.id) { $0.shape = shape } }
+    }
+
+    private func shapePicture<S: Shape>(_ shape: S, width: CGFloat, command: RemoteCommand) -> some View {
+        shape.stroke(lineWidth: 1.5)
+            .frame(width: width, height: 28)
+            .overlay { Image(systemName: command.symbol(skipSeconds: options.skipSeconds)).font(.system(size: 11, weight: .medium)) }
+    }
+
+    private var iconSize: some View {
+        InspectorSlider("Icon size", value: options.iconScale, range: RemoteElementOptions.iconScaleRange,
+                        label: options.iconScale.formatted(.percent.precision(.fractionLength(0)))) { new in
+            _ = model.editItem(item.id, key: "icon") { $0.iconScale = (new * 20).rounded() / 20 }
+        }
+    }
+
+    // MARK: Action
 
     @ViewBuilder
     private var action: some View {
         switch item.kind {
         case .button(let command):
-            Section("Action") {
-                if item.kind.isRequired {
-                    LabeledContent("Command", value: L(command.title))
-                } else {
-                    Picker("Command", selection: Binding(get: { command }, set: { new in editorAnimation { model.assign(new, to: item.id) } })) {
-                        ForEach(Self.commands, id: \.title) { group in
-                            Section(L(group.title)) {
-                                ForEach(group.commands, id: \.self) { Text(L($0.title)).tag($0) }
+            let hold = Self.holdDescription(command)
+            if !item.kind.isRequired || hold != nil {
+                InspectorSection("Action") {
+                    if !item.kind.isRequired {
+                        Picker("Command", selection: Binding(get: { command }, set: { new in editorAnimation { model.assign(new, to: item.id) } })) {
+                            ForEach(Self.commands, id: \.title) { group in
+                                Section(L(group.title)) {
+                                    ForEach(group.commands, id: \.self) { Label(L($0.title), systemImage: $0.symbol()).tag($0) }
+                                }
                             }
                         }
+                        .labelsHidden()
+                        .modifier(FullWidthPicker())
                     }
-                }
-                if command.isSkip { skipPicker("Interval") }
-                if let hold = Self.holdDescription(command) {
-                    Text(L(hold)).font(.caption).foregroundStyle(.secondary)
+                    if command.isSkip { skipInterval }
+                    if let hold { InspectorNote(LocalizedStringKey(hold)) }
                 }
             }
         case .app(let app):
-            Section("Action") {
-                if apps.apps.isEmpty {
-                    LabeledContent("Opens", value: app.name)
-                } else {
-                    Picker("Opens", selection: Binding(get: { app }, set: { new in
-                        editorAnimation { model.edit { $0.replacing(item.id, with: .app(new)) } }
-                    })) {
-                        if !apps.apps.contains(app) { Text(app.name).tag(app) }
-                        ForEach(apps.apps) { Text($0.name).tag($0) }
+            if !apps.apps.isEmpty {
+                InspectorSection("Action") {
+                    InspectorRow("Opens") {
+                        Picker("Opens", selection: Binding(get: { app }, set: { new in
+                            editorAnimation { model.edit { $0.replacing(item.id, with: .app(new)) } }
+                        })) {
+                            if !apps.apps.contains(app) { Text(app.name).tag(app) }
+                            ForEach(apps.apps) { Text($0.name).tag($0) }
+                        }
+                        .labelsHidden()
+                        .frame(maxWidth: 160)
                     }
                 }
             }
         case .touchpad:
-            Section("Action") {
-                Toggle("Skip buttons", isOn: option(\.showsSkipButtons))
-                if options.showsSkipButtons { skipPicker("Interval") }
-                Text("They appear while the app that is playing supports them.")
-                    .font(.caption).foregroundStyle(.secondary)
+            InspectorSection("Playback") {
+                InspectorSwitch("Skip buttons", isOn: option(\.showsSkipButtons))
+                if options.showsSkipButtons { skipInterval }
+                InspectorNote("They appear while the app that is playing supports them.")
             }
         case .nowPlaying:
-            Section("Content") {
-                Toggle("Artwork", isOn: option(\.showsArtwork))
-                Toggle("Progress", isOn: option(\.showsProgress))
-                Toggle("Playback buttons", isOn: option(\.showsControls))
-                Text("Shows what the app on the Apple TV reports.")
-                    .font(.caption).foregroundStyle(.secondary)
+            InspectorSection("Content") {
+                InspectorSwitch("Artwork", isOn: option(\.showsArtwork))
+                InspectorSwitch("Progress", isOn: option(\.showsProgress))
+                InspectorSwitch("Playback buttons", isOn: option(\.showsControls))
+                InspectorNote("Shows what the app on the Apple TV reports.")
             }
         case .deviceSelector, .volume:
             EmptyView()
@@ -167,101 +313,13 @@ private struct ItemInspector: View {
         }
     }
 
-    private func skipPicker(_ title: LocalizedStringKey) -> some View {
-        Picker(title, selection: option(\.skipSeconds)) {
-            ForEach(RemoteElementOptions.skipChoices, id: \.self) { Text(String(format: L("%lld seconds"), $0)).tag($0) }
-        }
-    }
-
-    // MARK: Size and position
-
-    private var placement: some View {
-        Section("Size and Position") {
-            CellStepper(title: "Width", value: item.rect.columns) { resize(columns: $0, rows: 0) }
-            CellStepper(title: "Height", value: item.rect.rows) { resize(columns: 0, rows: $0) }
-            CellStepper(title: "Column", value: item.rect.column + 1) { model.nudgeSelected(columns: $0, rows: 0) }
-            CellStepper(title: "Row", value: item.rect.row + 1) { model.nudgeSelected(columns: 0, rows: $0) }
-            if item.rect.rows == 1, model.layout.rows.indices.contains(item.rect.row) {
-                let height = model.layout.rows[item.rect.row].height
-                LabeledContent("Row height") {
-                    Slider(value: Binding(get: { height }, set: { new in
-                        _ = model.edit(key: "row-\(item.rect.row)") { $0.settingRowHeight(item.rect.row, to: new.rounded(), limit: model.limit) }
-                    }), in: 28...140)
-                    .frame(width: 110)
-                }
+    private var skipInterval: some View {
+        InspectorRow("Interval") {
+            SymbolSegments(choices: RemoteElementOptions.skipChoices.map { .init(value: $0, symbol: "goforward.\($0)", title: "\($0)") },
+                           selection: options.skipSeconds) { seconds in
+                editorAnimation { model.editItem(item.id) { $0.skipSeconds = seconds } }
             }
-        }
-    }
-
-    /// Grows to the right or down and, at the edge, to the other side.
-    private func resize(columns: Int, rows: Int) -> Bool {
-        let rect = item.rect
-        let choices = [
-            GridRect(rect.column, rect.row, rect.columns + columns, rect.rows + rows),
-            GridRect(rect.column - columns, rect.row - rows, rect.columns + columns, rect.rows + rows),
-        ]
-        return choices.contains { choice in model.edit { $0.resizing(item.id, to: choice) } }
-    }
-
-    // MARK: Appearance
-
-    @ViewBuilder
-    private var appearance: some View {
-        switch item.kind {
-        case .button:
-            Section("Appearance") {
-                Picker("Shape", selection: option(\.shape)) {
-                    Label("Circle", systemImage: "circle").tag(RemoteElementOptions.Shape.circle)
-                    Label("Capsule", systemImage: "capsule").tag(RemoteElementOptions.Shape.capsule)
-                }
-                .pickerStyle(.segmented)
-                if options.shape == .circle {
-                    let cell = model.layout.cellFrame(item.rect)
-                    let largest = min(cell.width, cell.height)
-                    if largest > 29 {
-                        LabeledContent("Diameter") {
-                            Slider(value: Binding(get: { min(options.diameter ?? largest, largest) }, set: { new in
-                                _ = model.editItem(item.id, key: "diameter") { $0.diameter = new >= largest - 0.5 ? nil : new.rounded() }
-                            }), in: 28...largest)
-                            .frame(width: 110)
-                        }
-                    }
-                    if cell.width > largest + 1 || (options.diameter ?? largest) < cell.width - 1 {
-                        Picker("Alignment", selection: option(\.alignment)) {
-                            Image(systemName: "align.horizontal.left").tag(RemoteElementOptions.Alignment.leading)
-                                .accessibilityLabel(L("Left"))
-                            Image(systemName: "align.horizontal.center").tag(RemoteElementOptions.Alignment.center)
-                                .accessibilityLabel(L("Center"))
-                            Image(systemName: "align.horizontal.right").tag(RemoteElementOptions.Alignment.trailing)
-                                .accessibilityLabel(L("Right"))
-                        }
-                        .pickerStyle(.segmented)
-                    }
-                } else {
-                    Toggle("Show name", isOn: option(\.showsLabel))
-                        .help("Shown when the button is wide enough")
-                }
-                iconSize
-            }
-        case .volume:
-            Section("Appearance") { iconSize }
-        case .app:
-            Section("Appearance") {
-                Toggle("Show name", isOn: option(\.showsLabel))
-                Text("The name needs a button at least 46 points high.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-        default:
-            EmptyView()
-        }
-    }
-
-    private var iconSize: some View {
-        LabeledContent("Icon size") {
-            Slider(value: Binding(get: { options.iconScale }, set: { new in
-                _ = model.editItem(item.id, key: "icon") { $0.iconScale = (new * 20).rounded() / 20 }
-            }), in: RemoteElementOptions.iconScaleRange)
-            .frame(width: 110)
+            .frame(width: 120)
         }
     }
 
@@ -280,106 +338,90 @@ private struct RemoteInspector: View {
     private var layout: RemoteLayout { model.shown }
 
     var body: some View {
-        Section {
-            LabeledContent("Layout", value: layout.displayName)
-            LabeledContent("Based on", value: layout.template.title)
-            if model.canReset {
-                Button("Reset Layout") { withAnimation(LayoutCanvasState.motion) { model.reset() } }
-            }
+        InspectorHeader(title: layout.displayName,
+                        subtitle: layout.isBuiltIn ? L("Built-in layout") : String(format: L("Based on “%@”"), layout.template.title)) {
+            RoundedRectangle(cornerRadius: 9, style: .continuous)
+                .fill(Color(white: 0.24))
+                .frame(width: 40, height: 40)
+                .overlay(Image(systemName: layout.isBuiltIn ? layout.template.symbol : "person.crop.rectangle")
+                    .font(.system(size: 18, weight: .medium)).foregroundStyle(.white))
         }
-        Section("Size of the Remote") {
-            dimension("Width", layout.width, range: layout.minimumSize.width...max(model.limit.width, layout.minimumSize.width + 1)) {
-                CGSize(width: $0, height: model.layout.height)
-            }
-            dimension("Height", layout.height, range: layout.minimumSize.height...max(model.limit.height, layout.minimumSize.height + 1)) {
-                CGSize(width: model.layout.width, height: $0)
-            }
-            LabeledContent("Proportions") {
-                HStack(spacing: 6) {
-                    proportion("rectangle.portrait", "Tall", 340.0 / 637)
-                    proportion("square", "Square", 1)
-                    proportion("rectangle", "Wide", 1.6)
+        InspectorSection("Size of the Remote") {
+            HStack(spacing: 10) {
+                dimension("Width", layout.width, range: layout.minimumSize.width...max(model.limit.width, layout.minimumSize.width + 1)) {
+                    CGSize(width: $0, height: model.layout.height)
+                }
+                dimension("Height", layout.height, range: layout.minimumSize.height...max(model.limit.height, layout.minimumSize.height + 1)) {
+                    CGSize(width: model.layout.width, height: $0)
                 }
             }
-            Text(String(format: L("From %lld × %lld to %lld × %lld points – what the elements need and what your screen has room for."),
-                        Int(layout.minimumSize.width.rounded(.up)), Int(layout.minimumSize.height.rounded(.up)),
-                        Int(model.limit.width), Int(model.limit.height)))
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            .help(String(format: L("From %lld × %lld to %lld × %lld points – what the elements need and what your screen has room for."),
+                         Int(layout.minimumSize.width.rounded(.up)), Int(layout.minimumSize.height.rounded(.up)),
+                         Int(model.limit.width), Int(model.limit.height)))
+            HStack(spacing: 8) {
+                proportion("Tall", 340.0 / 637)
+                proportion("Square", 1)
+                proportion("Wide", 1.6)
+            }
         }
-        Section("Grid") {
-            CellStepper(title: "Rows", value: layout.rows.count) { change in
-                model.edit { change > 0 ? $0.addingRow(limit: model.limit) : $0.removingLastPossibleRow() }
+        InspectorSection("Room for Elements") {
+            HStack(spacing: 10) {
+                MeasureField("Rows", value: Double(layout.rows.count), range: 1...Double(RemoteLayout.rowRange.upperBound)) { new in
+                    steps(Int(new) - layout.rows.count) { $0 > 0 ? $1.addingRow(limit: model.limit) : $1.removingLastPossibleRow() }
+                }
+                MeasureField("Columns", value: Double(layout.columnCount),
+                             range: Double(RemoteLayout.columnRange.lowerBound)...Double(RemoteLayout.columnRange.upperBound)) { new in
+                    let change = Int(new) - layout.columnCount
+                    // They come in pairs.
+                    steps(change.signum() * (abs(change) + 1) / 2) {
+                        $0 > 0 ? $1.addingColumns(.trailing, limit: model.limit) : $1.removingColumns(.trailing) ?? $1.removingColumns(.leading)
+                    }
+                }
             }
-            CellStepper(title: "Columns", value: layout.columnCount) { change in
-                model.edit { change > 0 ? $0.addingColumns(.trailing, limit: model.limit)
-                    : $0.removingColumns(.trailing) ?? $0.removingColumns(.leading) }
+            InspectorNote("Select an element to change it, or drag a new one from the left.")
+        }
+        if model.canReset {
+            Divider()
+            InspectorButton("Reset Layout", symbol: "arrow.counterclockwise") { withAnimation(LayoutCanvasState.motion) { model.reset() } }
+                .padding(.top, 14)
+        }
+    }
+
+    /// One step after the other, as far as it goes.
+    private func steps(_ count: Int, _ step: @escaping (Int, RemoteLayout) -> RemoteLayout?) {
+        editorAnimation {
+            model.edit { start in
+                var layout = start
+                for _ in 0..<abs(count) {
+                    guard let next = step(count, layout) else { return layout == start ? nil : layout }
+                    layout = next
+                }
+                return layout
             }
-            Text("Select an element to change it, or drag a new one from the left.")
-                .font(.caption)
-                .foregroundStyle(.secondary)
         }
     }
 
     private func dimension(_ title: LocalizedStringKey, _ value: Double, range: ClosedRange<Double>,
                            size: @escaping (Double) -> CGSize) -> some View {
-        LabeledContent(title) {
-            HStack(spacing: 6) {
-                Slider(value: Binding(get: { min(max(value, range.lowerBound), range.upperBound) }, set: { new in
-                    _ = model.edit(key: "size-\(title)") { $0.resized(to: size(new.rounded()), limit: model.limit) }
-                }), in: range)
-                .frame(width: 84)
-                SizeField(value: value) { new in
-                    withAnimation(LayoutCanvasState.motion) {
-                        _ = model.edit { $0.resized(to: size(new), limit: model.limit) }
-                    }
-                }
-            }
+        MeasureField(title, value: value, range: range, unit: L("pt")) { new in
+            editorAnimation { model.edit(key: "size-\(title)") { $0.resized(to: size(new), limit: model.limit) } }
         }
     }
 
     /// Keeps the area of the remote and changes its shape.
-    private func proportion(_ symbol: String, _ title: String, _ ratio: Double) -> some View {
-        Button {
-            withAnimation(LayoutCanvasState.motion) {
-                _ = model.edit { layout in
+    private func proportion(_ title: String, _ ratio: Double) -> some View {
+        PictureTile(title: title, isChosen: abs(log(layout.width / layout.height / ratio)) < 0.06, action: {
+            editorAnimation {
+                model.edit { layout in
                     let area = layout.width * layout.height
                     let height = min((area / ratio).squareRoot(), model.limit.height, model.limit.width / ratio)
                     return layout.resized(to: CGSize(width: height * ratio, height: height).rounded, limit: model.limit)
                 }
             }
-        } label: {
-            Image(systemName: symbol).frame(width: 22)
+        }) {
+            let height = min(30, 40 / ratio)
+            RoundedRectangle(cornerRadius: 5, style: .continuous).stroke(lineWidth: 1.5)
+                .frame(width: height * ratio, height: height)
         }
-        .help(L(title))
-        .accessibilityLabel(L(title))
-    }
-}
-
-/// A size typed in points, taken over with Return or when the field is left.
-private struct SizeField: View {
-    let value: Double
-    let commit: (Double) -> Void
-    @State private var text = ""
-    @FocusState private var isFocused: Bool
-
-    var body: some View {
-        TextField("", text: $text)
-            .labelsHidden()
-            .textFieldStyle(.roundedBorder)
-            .multilineTextAlignment(.trailing)
-            .monospacedDigit()
-            .frame(width: 52)
-            .focused($isFocused)
-            .onSubmit(apply)
-            .onChange(of: isFocused) { _, focused in if !focused { apply() } }
-            .onChange(of: value, initial: true) { _, _ in show() }
-    }
-
-    private func show() { text = "\(Int(value.rounded()))" }
-
-    private func apply() {
-        if let number = Double(text), number != value.rounded() { commit(number) }
-        show()
     }
 }

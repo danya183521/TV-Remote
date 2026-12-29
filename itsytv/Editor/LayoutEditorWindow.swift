@@ -184,6 +184,7 @@ final class LayoutEditorWindow: NSObject, NSWindowDelegate {
         case (29, [.command]): canvas.zoom = nil
         case (18, [.command]): canvas.zoom = 1
         case (51, []), (117, []): return model.removeSelected()
+        case (53, []) where canvas.isBusy: canvas.isCancelled = true
         case (53, []):
             guard model.selectedID != nil else { return false }
             model.select(nil)

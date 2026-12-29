@@ -3,10 +3,13 @@
 ## TV Remote 1.1.0
 
 - A layout editor: right-click the menu bar icon and choose Customize Remote…. Drag buttons, widgets and Apple TV apps onto the remote, move, swap, resize and remove them, with undo and redo. Nothing done in the editor reaches the Apple TV
+- The editor shows the remote exactly as it is. While you drag, it shows where the element fits and what the remote will look like when you let go; Escape puts everything back
+- Elements keep their middle when you type a size and the opposite edge when you pull a handle, and snap to the middle of the remote and to their neighbours with alignment guides. Hold ⌘ to place freely
 - The remote takes any width and height the screen has room for, and its buttons adapt; rows and columns can be added
 - Four built-in layouts – Classic (the remote as it was), Compact, Horizontal and Media – and any number of your own, to switch from the menu bar icon's menu
 - New elements: Now Playing with artwork and progress, next and previous, skip by 10, 15 or 30 seconds, navigation buttons, single volume buttons and one-click app buttons
 - App icons and the list of apps are kept between launches, so app buttons look right before the Apple TV answers
+- A little more room between the touch area and the buttons below it
 - Layouts are saved with a backup copy, and a damaged file is set aside instead of losing them
 
 ## TV Remote 1.0.0

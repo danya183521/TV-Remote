@@ -21,7 +21,7 @@ struct CatalogView: View {
         Category(id: "Sound", kinds: [.button(.mute), .button(.volumeDown), .button(.volumeUp)]),
         Category(id: "System", kinds: [.button(.power), .button(.keyboard), .button(.apps), .button(.pin), .button(.settings)]),
     ]
-    private static let grid = [SwiftUI.GridItem(.adaptive(minimum: 66), spacing: 8, alignment: .top)]
+    private static let grid = [SwiftUI.GridItem(.adaptive(minimum: 68), spacing: 8, alignment: .top)]
 
     private func matches(_ title: String) -> Bool {
         search.isEmpty || title.localizedStandardContains(search)
@@ -29,13 +29,13 @@ struct CatalogView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 22) {
                 let widgets = Self.widgets.filter { matches($0.title) }
                 if !widgets.isEmpty {
                     section("Widgets") {
                         VStack(spacing: 8) {
                             ForEach(widgets, id: \.self) { kind in
-                                source(kind) { WidgetCard(kind: kind) }
+                                source(kind) { WideCard(kind: kind, detail: kind == .volume ? "One control for both directions" : "Title, artwork and progress") { badge(kind) } }
                             }
                         }
                     }
@@ -50,17 +50,14 @@ struct CatalogView: View {
                 let required = RemoteElementKind.required.filter { matches($0.title) }
                 if !required.isEmpty {
                     section("Always on the Remote") {
-                        VStack(alignment: .leading, spacing: 7) {
+                        VStack(spacing: 8) {
                             ForEach(required, id: \.self) { kind in
                                 Button { select(kind) } label: {
-                                    Label(kind.title, systemImage: kind.symbol)
-                                        .font(.callout)
-                                        .foregroundStyle(.secondary)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .contentShape(Rectangle())
+                                    WideCard(kind: kind, detail: "Select on the remote", isSelected: model.selected?.kind == kind) {
+                                        Image(systemName: "lock.fill").font(.system(size: 10)).foregroundStyle(.tertiary)
+                                    }
                                 }
                                 .buttonStyle(.plain)
-                                .help("Select on the remote")
                             }
                         }
                     }
@@ -92,17 +89,16 @@ struct CatalogView: View {
     private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 9) {
             Text(L(title))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.secondary)
+                .font(.system(size: 12, weight: .semibold))
                 .accessibilityAddTraits(.isHeader)
             content()
         }
     }
 
     private func tiles(_ kinds: [RemoteElementKind]) -> some View {
-        LazyVGrid(columns: Self.grid, alignment: .leading, spacing: 10) {
+        LazyVGrid(columns: Self.grid, alignment: .leading, spacing: 8) {
             ForEach(kinds, id: \.self) { kind in
-                source(kind) { CatalogTile(kind: kind) }
+                source(kind) { CatalogTile(kind: kind, badge: { badge(kind) }) }
             }
         }
     }
@@ -153,13 +149,33 @@ struct CatalogView: View {
 
     // MARK: Dragging
 
+    /// Which elements the remote has already.
+    @ViewBuilder
+    private func badge(_ kind: RemoteElementKind) -> some View {
+        if model.layout.items.contains(where: { $0.kind == kind }) {
+            Image(systemName: "checkmark")
+                .font(.system(size: 8, weight: .bold))
+                .foregroundStyle(.secondary)
+                .help("On the remote")
+                .transition(.scale.combined(with: .opacity))
+        }
+    }
+
     private func source<Content: View>(_ kind: RemoteElementKind, @ViewBuilder content: () -> Content) -> some View {
         content()
             .contentShape(Rectangle())
+            // The card stays where it was, faint, while its element is on the way.
+            .opacity(canvas.incoming?.kind == kind ? 0.35 : 1)
+            .animation(.easeOut(duration: 0.15), value: canvas.incoming?.kind == kind)
+            .onHover { inside in if canvas.incoming == nil { (inside ? NSCursor.openHand : NSCursor.arrow).set() } }
             // Not the system's drag and drop: this never leaves the window, and the canvas can follow every step.
             .gesture(
                 DragGesture(minimumDistance: 4, coordinateSpace: .global)
                     .onChanged { value in
+                        guard !canvas.isCancelled else {
+                            canvas.incoming = nil
+                            return
+                        }
                         if canvas.incoming?.kind != kind {
                             NSCursor.closedHand.set()
                             canvas.incoming = .init(kind: kind, location: value.location)
@@ -169,6 +185,7 @@ struct CatalogView: View {
                     .onEnded { _ in
                         NSCursor.arrow.set()
                         canvas.incoming = nil
+                        canvas.isCancelled = false
                     })
             .onTapGesture(count: 2) { add(kind) }
             .contextMenu { Button("Add to Remote") { add(kind) } }
@@ -184,30 +201,50 @@ struct CatalogView: View {
     }
 }
 
-/// Keeps the tiles that scroll away from showing through the search field and the window's buttons.
-private struct HardTopEdge: ViewModifier {
+/// Keeps what scrolls away from showing through the search field and the window's buttons.
+struct HardTopEdge: ViewModifier {
     func body(content: Content) -> some View {
         if #available(macOS 26.0, *) { content.scrollEdgeEffectStyle(.hard, for: .top) } else { content }
     }
 }
 
-/// A round button as the remote has it, with its name.
-private struct CatalogTile: View {
+/// The surface all cards of the catalogue share.
+private struct CardSurface: ViewModifier {
+    let isHovered: Bool
+    var isSelected = false
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
+        content
+            .background(shape.fill(.primary.opacity(isHovered ? 0.1 : 0.05)))
+            .overlay(shape.strokeBorder(isSelected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.primary.opacity(isHovered ? 0.14 : 0.06)),
+                                        lineWidth: isSelected ? 2 : 0.5))
+            .animation(.easeOut(duration: 0.15), value: isHovered)
+    }
+}
+
+/// A button as the remote has it, with its name. All tiles are equally high, whatever the name.
+private struct CatalogTile<Badge: View>: View {
     let kind: RemoteElementKind
+    @ViewBuilder let badge: () -> Badge
     @State private var isHovered = false
 
     var body: some View {
-        VStack(spacing: 5) {
+        VStack(spacing: 6) {
             CatalogIcon(kind: kind, isHovered: isHovered)
             Text(kind.title)
-                .font(.caption)
+                .font(.system(size: 10))
                 .foregroundStyle(isHovered ? .primary : .secondary)
                 .multilineTextAlignment(.center)
-                .lineLimit(2, reservesSpace: false)
+                .lineLimit(2)
                 .frame(maxWidth: .infinity)
+                .frame(height: 27, alignment: .top)
         }
-        .scaleEffect(isHovered ? 1.04 : 1)
-        .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isHovered)
+        .padding(.horizontal, 2)
+        .padding(.top, 9)
+        .padding(.bottom, 4)
+        .modifier(CardSurface(isHovered: isHovered))
+        .overlay(alignment: .topTrailing) { badge().padding(6) }
         .onHover { isHovered = $0 }
     }
 }
@@ -219,40 +256,47 @@ private struct CatalogIcon: View {
     var body: some View {
         if case .app(let app) = kind {
             RemoteAppIcon(app: app)
-                .frame(width: 60, height: 38)
-                .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(.primary.opacity(0.12), lineWidth: 0.5))
-                .frame(height: 44)
+                .frame(width: 54, height: 34)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(.primary.opacity(0.12), lineWidth: 0.5))
+                .frame(height: 38)
         } else {
             Image(systemName: kind.symbol)
-                .font(.system(size: 17, weight: .medium))
+                .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(Color(white: isHovered ? 0.34 : 0.24)))
+                .frame(width: 38, height: 38)
+                .background(Circle().fill(Color(white: isHovered ? 0.32 : 0.24)))
                 .overlay(Circle().strokeBorder(.white.opacity(0.12), lineWidth: 0.5))
         }
     }
 }
 
-private struct WidgetCard: View {
+/// An element that takes the whole width, with a line about it.
+private struct WideCard<Accessory: View>: View {
     let kind: RemoteElementKind
+    let detail: LocalizedStringKey
+    var isSelected = false
+    @ViewBuilder let accessory: () -> Accessory
     @State private var isHovered = false
 
     var body: some View {
-        HStack(spacing: 11) {
+        HStack(spacing: 10) {
             CatalogIcon(kind: kind, isHovered: isHovered)
             VStack(alignment: .leading, spacing: 2) {
-                Text(kind.title).font(.callout.weight(.medium))
-                Text(kind == .volume ? "One control for both directions" : "Title, artwork and progress")
-                    .font(.caption)
+                Text(kind.title).font(.system(size: 12, weight: .medium)).lineLimit(1)
+                Text(detail)
+                    .font(.system(size: 10.5))
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
             Spacer(minLength: 0)
+            accessory()
         }
-        .padding(8)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.primary.opacity(isHovered ? 0.09 : 0.05)))
-        .animation(.easeOut(duration: 0.15), value: isHovered)
+        .multilineTextAlignment(.leading)
+        .padding(.horizontal, 9)
+        .frame(height: 54)
+        .modifier(CardSurface(isHovered: isHovered, isSelected: isSelected))
+        .contentShape(Rectangle())
         .onHover { isHovered = $0 }
     }
 }

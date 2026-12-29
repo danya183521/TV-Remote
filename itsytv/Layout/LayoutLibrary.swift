@@ -97,7 +97,8 @@ struct LayoutLibrary: Equatable {
 
 /// The file the layouts are kept in: JSON with a version number.
 enum LayoutFile {
-    static let version = 1
+    /// 2: places inside the cells, and more room between the touch area and the buttons below it.
+    static let version = 2
 
     enum Failure: Error, Equatable {
         case damaged
@@ -129,11 +130,35 @@ enum LayoutFile {
     static func decode(_ data: Data) throws -> LayoutLibrary {
         guard let header = try? JSONDecoder().decode(Header.self, from: data), header.version >= 1 else { throw Failure.damaged }
         guard header.version <= version else { throw Failure.newer(header.version) }
-        // Later versions convert older contents here before decoding them.
         guard let contents = try? JSONDecoder().decode(Contents.self, from: data) else { throw Failure.damaged }
         let layouts = contents.layouts.compactMap { $0.value?.repaired() }
+            .map { header.version < 2 ? $0.withRoomBelowTouchArea() : $0 }
         guard !layouts.isEmpty || contents.layouts.isEmpty else { throw Failure.damaged }
         return LayoutLibrary(layouts: layouts, activeID: contents.activeID ?? "")
+    }
+}
+
+extension RemoteLayout {
+    /// Version 1 had 10 points between the touch area of Classic and its buttons. The touch area gives
+    /// up the difference, so the remote keeps its size and everything else its place. A layout the user
+    /// never changed becomes the new template, also of the other built-in ones.
+    func withRoomBelowTouchArea() -> RemoteLayout {
+        guard let gap = LayoutTemplate.gapBelowTouchArea[template],
+              let pad = items.first(where: { $0.kind == .touchpad })?.rect, pad.maxRow < rows.count else { return self }
+        let old = rows[pad.maxRow - 1].gapAfter
+        guard old == nil || old == 10 else { return self }
+        var layout = self
+        let taken = (gap - (old ?? Self.rowGap)) / Double(pad.rows)
+        for row in pad.row..<pad.maxRow { layout.rows[row].height -= taken }
+        layout.rows[pad.maxRow - 1].gapAfter = gap
+
+        let standard = template.layout(id: id, name: name, isBuiltIn: isBuiltIn)
+        if layout.items == standard.items, layout.columnCount == standard.columnCount,
+           abs(layout.columnWidth - standard.columnWidth) < 0.001, layout.rows.count == standard.rows.count,
+           zip(layout.rows, standard.rows).allSatisfy({ abs($0.height - $1.height) < 0.001 && $0.gapAfter == $1.gapAfter }) {
+            return standard
+        }
+        return old == 10 && layout.rows.allSatisfy({ $0.height > 0 }) && layout.problems.isEmpty ? layout : self
     }
 }
 

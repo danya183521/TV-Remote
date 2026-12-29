@@ -42,7 +42,8 @@ Everything runs on your local network. There is no account, no server and no ana
 
 <p align="center"><img src="docs/images/editor.png" width="800" alt="The layout editor: the catalogue on the left, the remote in the middle, the properties of the selected button on the right"></p>
 
-- Drag buttons, widgets and the apps of your Apple TV from the catalogue onto the remote. Drag them on the remote to move or swap them, and pull their handles to resize them.
+- Drag buttons, widgets and the apps of your Apple TV from the catalogue onto the remote. Drag them on the remote to move or swap them, and pull their handles to resize them. The remote shows the result before you let go; Escape cancels.
+- Elements snap to the middle of the remote and to each other, with yellow guides. Hold ⌘ to place them freely. The inspector on the right sets exact sizes, alignment, shape and action.
 - Pull the edges of the remote itself for any width and height; everything on it adapts. The plus buttons add a row or a column.
 - The touch area, the Apple TV's name and Back always stay on the remote, but can be moved and resized.
 - Create, duplicate, rename and delete layouts in the menu at the top. ⌘Z and ⇧⌘Z undo and redo, ⌘S saves, Cancel discards everything since the editor was opened.

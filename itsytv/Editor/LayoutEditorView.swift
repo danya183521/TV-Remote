@@ -39,7 +39,10 @@ final class LayoutCanvasState {
     /// nil fits the remote into the window.
     var zoom: CGFloat?
     var fittingZoom: CGFloat = 1
-    var showsGrid = true
+    /// Something is dragged or resized.
+    var isBusy = false
+    /// Escape was pressed during that; until the button is released the gesture does nothing.
+    var isCancelled = false
     /// The element on its way from the catalogue.
     var incoming: Incoming?
 
@@ -55,9 +58,11 @@ final class LayoutCanvasState {
     func zoomIn() { step(1.25) }
     func zoomOut() { step(0.8) }
 
+    func setZoom(_ value: CGFloat) { zoom = min(max(value, Self.zoomRange.lowerBound), Self.zoomRange.upperBound) }
+
     private func step(_ factor: CGFloat) {
         withAnimation(Self.motion) {
-            zoom = min(max(scale * factor, Self.zoomRange.lowerBound), Self.zoomRange.upperBound)
+            setZoom(scale * factor)
         }
     }
 }
@@ -76,7 +81,7 @@ struct LayoutEditorView: View {
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
             CatalogView(model: model, canvas: canvas, apps: apps)
-                .navigationSplitViewColumnWidth(min: 236, ideal: 252, max: 340)
+                .navigationSplitViewColumnWidth(min: 258, ideal: 262, max: 340)
         } detail: {
             LayoutCanvasView(model: model, canvas: canvas)
                 .inspector(isPresented: $showsInspector) {

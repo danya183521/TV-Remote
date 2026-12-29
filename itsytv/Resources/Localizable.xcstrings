@@ -201,6 +201,16 @@
         }
       }
     },
+    "Apple TV app": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложение Apple TV"
+          }
+        }
+      }
+    },
     "Apple TV selection": {
       "localizations": {
         "ru": {
@@ -227,6 +237,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Приложения недоступны в tvOS 26.5"
+          }
+        }
+      }
+    },
+    "Arrangement": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расположение"
           }
         }
       }
@@ -321,6 +341,26 @@
         }
       }
     },
+    "Based on “%@”": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На основе «%@»"
+          }
+        }
+      }
+    },
+    "Built-in layout": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встроенный макет"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "ru": {
@@ -352,6 +392,16 @@
       }
     },
     "Center": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "По центру"
+          }
+        }
+      }
+    },
+    "Centered": {
       "localizations": {
         "ru": {
           "stringUnit": {
@@ -1031,6 +1081,16 @@
         }
       }
     },
+    "Left in the free room": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "К левому краю свободного места"
+          }
+        }
+      }
+    },
     "Load Apps": {
       "localizations": {
         "ru": {
@@ -1087,6 +1147,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Настройки строки меню"
+          }
+        }
+      }
+    },
+    "Move down": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить ниже"
+          }
+        }
+      }
+    },
+    "Move up": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Переместить выше"
           }
         }
       }
@@ -1227,6 +1307,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Сейчас играет"
+          }
+        }
+      }
+    },
+    "On the remote": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уже на пульте"
           }
         }
       }
@@ -1651,6 +1741,26 @@
         }
       }
     },
+    "Right in the free room": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "К правому краю свободного места"
+          }
+        }
+      }
+    },
+    "Room for Elements": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Место для элементов"
+          }
+        }
+      }
+    },
     "Row": {
       "localizations": {
         "ru": {
@@ -1986,7 +2096,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Квадратный"
+            "value": "Квадрат"
           }
         }
       }
@@ -2056,7 +2166,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вертикальный"
+            "value": "Высокий"
           }
         }
       }
@@ -2386,7 +2496,17 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Горизонтальный"
+            "value": "Широкий"
+          }
+        }
+      }
+    },
+    "Widget": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Виджет"
           }
         }
       }
@@ -2457,6 +2577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "нет в сети"
+          }
+        }
+      }
+    },
+    "pt": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "пт"
           }
         }
       }

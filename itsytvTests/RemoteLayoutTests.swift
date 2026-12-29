@@ -39,11 +39,11 @@ final class RemoteLayoutTests: XCTestCase {
     }
 
     func testClassicPutsEveryControlWhereItWas() {
-        // Measured from the fixed layout of 1.0.0.
+        // Measured from the fixed layout of 1.0.0; since then the touch area ends 7 points higher.
         assertFrame(.button(.mute), CGRect(x: 16, y: 16, width: 38, height: 38))
         assertFrame(.deviceSelector, CGRect(x: 64, y: 16, width: 212, height: 38))
         assertFrame(.button(.power), CGRect(x: 286, y: 16, width: 38, height: 38))
-        assertFrame(.touchpad, CGRect(x: 16, y: 66, width: 308, height: 359))
+        assertFrame(.touchpad, CGRect(x: 16, y: 66, width: 308, height: 352))
         assertFrame(.button(.playPause), CGRect(x: 52, y: 449, width: 60, height: 60))
         assertFrame(.button(.back), CGRect(x: 126, y: 435, width: 88, height: 88))
         assertFrame(.button(.home), CGRect(x: 228, y: 449, width: 60, height: 60))

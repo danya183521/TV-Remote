@@ -130,7 +130,7 @@ final class LayoutEditingTests: XCTestCase {
         let layout = try XCTUnwrap(classic.adding(.volume, id: "new", limit: CGSize(width: 340, height: 637)))
         XCTAssertLessThanOrEqual(layout.height, 637.5)
         XCTAssertEqual(layout.problems, [])
-        XCTAssertLessThan(layout.frames()[id(.touchpad)]!.height, 359)
+        XCTAssertLessThan(layout.frames()[id(.touchpad)]!.height, 352)
     }
 
     func testEveryElementCanBeAddedToEveryTemplate() {

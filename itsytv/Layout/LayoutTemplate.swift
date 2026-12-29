@@ -4,6 +4,8 @@ import Foundation
 enum LayoutTemplate: String, Codable, CaseIterable {
     case classic, compact, horizontal, media, blank
 
+    static let gapBelowTouchArea: [LayoutTemplate: Double] = [.classic: 17, .compact: 18, .media: 18, .blank: 18]
+
     static let builtIn: [LayoutTemplate] = [.classic, .compact, .horizontal, .media]
 
     /// The template itself, as one of the layouts the app comes with.
@@ -44,13 +46,15 @@ enum LayoutTemplate: String, Codable, CaseIterable {
 
     private var spec: Spec {
         let button = Self.button, item = Self.item
-        /// The touch area of the 340 × 637 remote is 359 pt tall: six rows, with 10 pt below it.
-        let pad = (359 - 5 * RemoteLayout.rowGap) / 6
+        /// The touch area of the 340 × 637 remote is 352 pt tall: six rows.
+        let pad = (352 - 5 * RemoteLayout.rowGap) / 6
+        /// The main buttons keep a little more distance from the touch area than rows usually do.
+        let padGap = Self.gapBelowTouchArea[self]
         switch self {
         case .classic:
             return Spec(
                 width: 340, columns: 12,
-                rows: [GridRow(38)] + Array(repeating: GridRow(pad), count: 5) + [GridRow(pad, gapAfter: 10)]
+                rows: [GridRow(38)] + Array(repeating: GridRow(pad), count: 5) + [GridRow(pad, gapAfter: padGap)]
                     + [GridRow(88), GridRow(38), GridRow(36)],
                 items: [
                     button(.mute, GridRect(0, 0, 2, 1), .circle, .leading, nil),
@@ -69,7 +73,7 @@ enum LayoutTemplate: String, Codable, CaseIterable {
         case .compact:
             return Spec(
                 width: 240, columns: 8,
-                rows: [GridRow(34)] + Array(repeating: GridRow(42), count: 4) + [GridRow(60), GridRow(34), GridRow(32)],
+                rows: [GridRow(34)] + Array(repeating: GridRow(40.5), count: 3) + [GridRow(40.5, gapAfter: padGap)] + [GridRow(60), GridRow(34), GridRow(32)],
                 items: [
                     item(.deviceSelector, GridRect(0, 0, 6, 1)),
                     button(.power, GridRect(6, 0, 2, 1), .circle, .trailing, nil),
@@ -110,8 +114,8 @@ enum LayoutTemplate: String, Codable, CaseIterable {
             surface.options.showsSkipButtons = false
             return Spec(
                 width: 360, columns: 12,
-                rows: [GridRow(38), GridRow(48), GridRow(48), GridRow(60)] + Array(repeating: GridRow(44), count: 4)
-                    + [GridRow(56), GridRow(36)],
+                rows: [GridRow(38), GridRow(48), GridRow(48), GridRow(60)] + Array(repeating: GridRow(42.5), count: 3)
+                    + [GridRow(42.5, gapAfter: padGap), GridRow(56), GridRow(36)],
                 items: [
                     button(.mute, GridRect(0, 0, 2, 1), .circle, .leading, nil),
                     item(.deviceSelector, GridRect(2, 0, 8, 1)),
@@ -134,7 +138,7 @@ enum LayoutTemplate: String, Codable, CaseIterable {
         case .blank:
             return Spec(
                 width: 340, columns: 12,
-                rows: [GridRow(38)] + Array(repeating: GridRow(44), count: 5) + [GridRow(64), GridRow(38)],
+                rows: [GridRow(38)] + Array(repeating: GridRow(42.8), count: 4) + [GridRow(42.8, gapAfter: padGap), GridRow(64), GridRow(38)],
                 items: [
                     item(.deviceSelector, GridRect(0, 0, 12, 1)),
                     item(.touchpad, GridRect(0, 1, 12, 5)),

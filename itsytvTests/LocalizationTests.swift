@@ -17,7 +17,7 @@ final class LocalizationTests: XCTestCase {
     }
 
     private func usedKeys() throws -> Set<String> {
-        let calls = #"(?:\bL|\bText|\bButton|\bLabel|\bToggle|\bSection|\bsection|\bwaiting|\bPicker|\bskipPicker|\bMenu|\bTextField|\bLabeledContent|\bdimension|\.help|\.alert|title:|\bCategory\(id:|\bAddLineButton\(title:)"#
+        let calls = #"(?:\bL|\bText|\bButton|\bLabel|\bToggle|\bSection|\bsection|\bwaiting|\bPicker|\bskipPicker|\bMenu|\bTextField|\bLabeledContent|\bdimension|\.help|\.alert|title:|\bCategory\(id:|\bAddLineButton\(title:|\bInspector(?:Section|Row|Switch|Note|Slider|Button)|\bMeasureField|\bproportion|detail:|\bPictureTile\(title:)"#
         let literal = try NSRegularExpression(pattern: calls + #"[\( ]\s*(?:[^"()]*\? )?"((?:[^"\\]|\\.)*)"(?: : "((?:[^"\\]|\\.)*)")?"#)
         let titles = try NSRegularExpression(pattern: #"case \.\w+: "([A-Z](?:[^"\\]|\\.)*)""#)
         var keys: Set<String> = []

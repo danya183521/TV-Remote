@@ -41,7 +41,7 @@ final class LayoutEditorModel {
     @discardableResult
     func edit(key: String? = nil, _ change: (RemoteLayout) -> RemoteLayout?) -> Bool {
         draft = nil
-        guard let layout = change(layout) else { return false }
+        guard let layout = change(layout)?.keepingWidths(of: layout) else { return false }
         guard layout != self.layout else { return true }
         history.record(library, key: key)
         library.update(layout)
@@ -72,6 +72,7 @@ final class LayoutEditorModel {
     }
 
     func preview(_ layout: RemoteLayout?) {
+        let layout = layout?.keepingWidths(of: self.layout)
         guard draft != layout else { return }
         draft = layout
     }

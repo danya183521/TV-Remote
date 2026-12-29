@@ -62,28 +62,34 @@ extension RemoteLayout {
     }
 
     /// Dragging an element that is on the remote.
-    func dragging(_ id: String, by translation: CGSize, pointer: CGPoint, limit: CGSize = RemoteLayout.largest) -> Drop? {
-        guard let item = self[id] else { return nil }
+    func dragging(_ id: String, by translation: CGSize, pointer: CGPoint, limit: CGSize = RemoteLayout.largest,
+                  snap: Double = 0) -> Drop? {
+        guard let item = self[id], let drawn = frames()[id] else { return nil }
         if pointer.y > height + Self.newRowDistance {
             // Below the remote: into a new row.
             guard item.rect.rows == 1, let taller = addingRow(height: max(rows[item.rect.row].height, Self.newRowHeight), limit: limit) else { return nil }
             let frame = cellFrame(item.rect)
             let column = nearestOrigin(to: CGPoint(x: frame.minX + translation.width, y: 0)).column
             return taller.moving(id, to: GridRect(column, taller.rows.count - 1, item.rect.columns, 1))
+                .map { $0.layout.snapping($0, wantedMiddle: drawn.midX + translation.width, within: snap) }
         }
         let frame = cellFrame(item.rect)
         let origin = nearestOrigin(to: CGPoint(x: frame.minX + translation.width, y: frame.minY + translation.height))
         return moving(id, to: GridRect(origin.column, origin.row, item.rect.columns, item.rect.rows), pointer: cell(at: pointer))
+            .map { $0.layout.snapping($0, wantedMiddle: drawn.midX + translation.width, within: snap) }
     }
 
     /// Dragging a new element in from the catalogue.
-    func dragging(_ kind: RemoteElementKind, id: String, pointer: CGPoint, limit: CGSize = RemoteLayout.largest) -> Drop? {
+    func dragging(_ kind: RemoteElementKind, id: String, pointer: CGPoint, limit: CGSize = RemoteLayout.largest,
+                  snap: Double = 0) -> Drop? {
         guard pointer.x > -40, pointer.x < width + 40, pointer.y > -40, pointer.y < height + 120 else { return nil }
         if pointer.y > height + Self.newRowDistance {
             guard let taller = addingRow(height: max(kind.preferredSize.height, Self.newRowHeight), limit: limit) else { return nil }
             return taller.inserting(kind, column: cell(at: pointer).column, row: taller.rows.count - 1, id: id)
+                .map { $0.layout.snapping($0, wantedMiddle: pointer.x, within: snap) }
         }
         let cell = cell(at: pointer)
         return inserting(kind, column: cell.column, row: cell.row, id: id)
+            .map { $0.layout.snapping($0, wantedMiddle: pointer.x, within: snap) }
     }
 }

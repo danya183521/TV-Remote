@@ -96,6 +96,28 @@ struct RemoteLayout: Codable, Equatable, Identifiable {
         return CGRect(x: x, y: y, width: width, height: height)
     }
 
+    /// The part of its cells an element uses.
+    func region(_ item: RemoteItem) -> CGRect { region(item.rect, item.insets) }
+
+    func region(_ rect: GridRect, _ insets: CellInsets) -> CGRect {
+        let cell = cellFrame(rect)
+        guard insets != .none, isInside(rect) else { return cell }
+        let pitch = columnWidth + Self.columnGap
+        let left = cell.minX + (insets.leading ?? 0) * pitch
+        let right = cell.maxX - (insets.trailing ?? 0) * pitch
+        let top = cell.minY + inset(insets.top, from: rect.row, gap: gap(after: rect.row))
+        let bottom = cell.maxY - inset(insets.bottom, from: rect.maxRow - 1, gap: gap(after: rect.maxRow - 2))
+        return CGRect(x: left, y: top, width: max(0, right - left), height: max(0, bottom - top))
+    }
+
+    func gap(after row: Int) -> Double { rows.indices.contains(row) ? rows[row].gapAfter ?? Self.rowGap : 0 }
+
+    /// Up to 1 a part of the row, which grows with it; from there on a part of the gap, which doesn't.
+    private func inset(_ part: Double?, from row: Int, gap: Double) -> Double {
+        guard let part else { return 0 }
+        return min(part, 1) * rows[row].height + max(part - 1, 0) * gap
+    }
+
     /// The cell under a point; outside the remote, the nearest one.
     func cell(at point: CGPoint) -> (column: Int, row: Int) {
         let pitch = columnWidth + Self.columnGap
@@ -115,7 +137,7 @@ struct RemoteLayout: Codable, Equatable, Identifiable {
     }
 
     private func drawnFrame(_ item: RemoteItem) -> CGRect {
-        let cell = cellFrame(item.rect)
+        let cell = region(item)
         switch item.kind {
         case .button where item.options.shape == .circle:
             let side = min(cell.width, cell.height, item.options.diameter ?? .infinity)
@@ -135,7 +157,7 @@ struct RemoteLayout: Codable, Equatable, Identifiable {
     }
 
     private func stretchedFrame(_ item: RemoteItem, around drawn: [String: CGRect]) -> CGRect {
-        let cell = cellFrame(item.rect)
+        let cell = cellFrame(item.rect), region = region(item)
         var left = cell.minX, right = cell.maxX
         var roomLeft = Double.infinity, roomRight = Double.infinity
         var touchesLeft = false, touchesRight = false
@@ -151,13 +173,16 @@ struct RemoteLayout: Codable, Equatable, Identifiable {
         }
         if touchesLeft, roomLeft.isFinite, roomLeft > 0 { left -= roomLeft }
         if touchesRight, roomRight.isFinite, roomRight > 0 { right += roomRight }
-        return CGRect(x: left, y: cell.minY, width: right - left, height: cell.height)
+        // An edge with a place of its own stays there; the others go as far as they can.
+        if item.insets.leading != nil { left = max(left, region.minX) }
+        if item.insets.trailing != nil { right = min(right, region.maxX) }
+        return CGRect(x: left, y: region.minY, width: max(0, right - left), height: region.height)
     }
 
     // MARK: Minimum size
 
     private func minimumSize(of item: RemoteItem) -> CGSize {
-        let cell = cellFrame(item.rect)
+        let cell = region(item.rect, item.insets.inside)
         return item.kind.minimumSize(vertical: cell.height > cell.width)
     }
 
@@ -165,18 +190,32 @@ struct RemoteLayout: Codable, Equatable, Identifiable {
         let floor = (Self.smallest.width - Self.margin * 2 - Self.columnGap * Double(columnCount - 1)) / Double(columnCount)
         return items.reduce(max(floor, 1)) { result, item in
             let gaps = Self.columnGap * Double(item.rect.columns - 1)
-            return max(result, (minimumSize(of: item).width - gaps) / Double(item.rect.columns))
+            // What the insets take grows with the columns.
+            let unused = max(0, item.insets.leading ?? 0) + max(0, item.insets.trailing ?? 0)
+            let used = max(Double(item.rect.columns) - unused, 0.1)
+            return max(result, (minimumSize(of: item).width - gaps + unused * Self.columnGap) / used)
         }
     }
 
     private var minimumRowHeights: [Double] {
-        var heights = [Double](repeating: Self.emptyRowMinimum, count: rows.count)
+        // A row that is lower already stays valid as it is.
+        var heights = rows.map { min($0.height, Self.emptyRowMinimum) }
         for item in items.sorted(by: { $0.rect.rows < $1.rect.rows }) {
             let range = item.rect.row..<min(item.rect.maxRow, rows.count)
             guard !range.isEmpty else { continue }
             let gaps = range.dropLast().reduce(0) { $0 + (rows[$1].gapAfter ?? Self.rowGap) }
-            let missing = minimumSize(of: item).height - gaps - range.reduce(0) { $0 + heights[$1] }
-            if missing > 0 { for row in range { heights[row] += missing / Double(range.count) } }
+            func used(_ row: Int) -> Double {
+                max(0, 1 - (row == range.first ? min(item.insets.top ?? 0, 1) : 0) - (row == range.last ? min(item.insets.bottom ?? 0, 1) : 0))
+            }
+            let unusedGaps = max(0, (item.insets.top ?? 0) - 1) * self.gap(after: item.rect.row)
+                + max(0, (item.insets.bottom ?? 0) - 1) * self.gap(after: item.rect.maxRow - 2)
+            let missing = minimumSize(of: item).height - gaps + unusedGaps - range.reduce(0) { $0 + heights[$1] * used($1) }
+            guard missing > 0 else { continue }
+            // From the rows that are taller than they have to be first: as they are now, they are enough.
+            let room = range.reduce(0) { $0 + max(0, rows[$1].height - heights[$1]) * used($1) }
+            let part = room > 0 ? min(1, missing / room) : 0
+            let share = max(range.reduce(0) { $0 + used($1) }, 0.1)
+            for row in range { heights[row] += max(0, rows[row].height - heights[row]) * part + max(0, missing - room) / share }
         }
         return heights
     }
@@ -197,9 +236,11 @@ struct RemoteLayout: Codable, Equatable, Identifiable {
 
     /// The same remote at another size, never smaller than its elements allow nor larger than `limit`.
     func resized(to target: CGSize, limit: CGSize = RemoteLayout.largest) -> RemoteLayout {
-        let minimum = minimumSize
-        return fitted(CGSize(width: max(minimum.width, min(target.width, limit.width)),
-                             height: max(minimum.height, min(target.height, limit.height))))
+        let width = max(minimumSize.width, min(target.width, limit.width))
+        // Volume stands upright once it is taller than it is wide, and needs more height then.
+        var reshaped = self
+        reshaped.columnWidth = columnWidth(for: width)
+        return fitted(CGSize(width: width, height: max(reshaped.minimumSize.height, min(target.height, limit.height))))
     }
 
     /// For a screen smaller than the remote: shrinks it to fit, below the usual minimum if it has to.
@@ -208,9 +249,13 @@ struct RemoteLayout: Codable, Equatable, Identifiable {
         return fitted(CGSize(width: min(width, available.width), height: min(height, available.height)))
     }
 
+    private func columnWidth(for width: Double) -> Double {
+        max(1, (width - Self.margin * 2 - Self.columnGap * Double(columnCount - 1)) / Double(columnCount))
+    }
+
     private func fitted(_ size: CGSize) -> RemoteLayout {
         var layout = self
-        layout.columnWidth = max(1, (size.width - Self.margin * 2 - Self.columnGap * Double(columnCount - 1)) / Double(columnCount))
+        layout.columnWidth = columnWidth(for: size.width)
         let heights = Self.distribute(size.height - Self.margin * 2 - totalRowGap, over: rows.map(\.height),
                                       minimums: layout.minimumRowHeights, flexible: flexibleRows)
         for (index, height) in heights.enumerated() { layout.rows[index].height = height }
@@ -266,7 +311,7 @@ struct RemoteLayout: Codable, Equatable, Identifiable {
         for (index, item) in items.enumerated() {
             if !isInside(item.rect) {
                 problems.append(.outOfBounds(item.id))
-            } else if !fits(item.kind, in: item.rect) {
+            } else if !fits(item.kind, in: item.rect, insets: item.insets) {
                 problems.append(.tooSmall(item.id))
             }
             for other in items[(index + 1)...] {
@@ -282,8 +327,9 @@ struct RemoteLayout: Codable, Equatable, Identifiable {
             && rect.maxColumn <= columnCount && rect.maxRow <= rows.count
     }
 
-    func fits(_ kind: RemoteElementKind, in rect: GridRect) -> Bool {
-        let cell = cellFrame(rect)
+    func fits(_ kind: RemoteElementKind, in rect: GridRect, insets: CellInsets = .none) -> Bool {
+        // What it gets beside a circle can be taken back, so its own cells have to be enough.
+        let cell = region(rect, insets.inside)
         let minimum = kind.minimumSize(vertical: cell.height > cell.width)
         return cell.width >= minimum.width - Self.tolerance && cell.height >= minimum.height - Self.tolerance
     }

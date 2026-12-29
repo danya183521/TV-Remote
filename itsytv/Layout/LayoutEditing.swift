@@ -64,16 +64,6 @@ extension RemoteLayout {
         return best?.rect
     }
 
-    /// Every cell a dragged element could take without moving anything.
-    func freeCells(ignoring id: String? = nil) -> [GridRect] {
-        (0..<rows.count).flatMap { row in
-            (0..<columnCount).compactMap { column in
-                let cell = GridRect(column, row, 1, 1)
-                return isFree(cell, ignoring: id.map { [$0] } ?? []) ? cell : nil
-            }
-        }
-    }
-
     // MARK: Moving and adding
 
     /// - Parameter pointer: The cell under the pointer; it picks the element to swap with.
@@ -83,7 +73,7 @@ extension RemoteLayout {
         let rect = clamped(GridRect(target.column, target.row, item.rect.columns, item.rect.rows))
         if rect == item.rect { return Drop(layout: self, itemID: id, effect: .place) }
 
-        if isFree(rect, ignoring: [id]), fits(item.kind, in: rect) {
+        if isFree(rect, ignoring: [id]), fits(item.kind, in: rect, insets: item.insets.inside) {
             return placed(index, at: rect, effect: .place)
         }
         if let pointer, let other = self.item(at: pointer.column, pointer.row), other.id != id,
@@ -107,6 +97,9 @@ extension RemoteLayout {
         // Leaning to one side made sense next to its old neighbours only.
         if layout.items[index].options.alignment != .center { layout.items[index].options.alignment = .center }
         layout.items[index].rect = rect
+        layout.items[index].insets = items[index].insets.inside
+        // Its own place inside the cells may be too small in lower rows.
+        if !layout.fits(items[index].kind, in: rect, insets: layout.items[index].insets) { layout.items[index].insets = .none }
         return Drop(layout: layout, itemID: items[index].id, effect: effect)
     }
 
@@ -118,6 +111,10 @@ extension RemoteLayout {
         var layout = self
         layout.items[a].rect = items[b].rect
         layout.items[b].rect = items[a].rect
+        for (mine, other) in [(a, b), (b, a)] {
+            let insets = items[other].insets.inside
+            layout.items[mine].insets = fits(items[mine].kind, in: items[other].rect, insets: insets) ? insets : .none
+        }
         layout.items[a].options.takePlacement(from: items[b])
         layout.items[b].options.takePlacement(from: items[a])
         return layout
@@ -135,6 +132,7 @@ extension RemoteLayout {
             guard let free = layout.nearestFree(other.kind, to: other.rect, ignoring: waiting) else { return nil }
             layout.items[index].rect = free
             layout.items[index].options.alignment = .center
+            layout.items[index].insets = .none
         }
         return layout
     }
@@ -203,6 +201,8 @@ extension RemoteLayout {
         }
         options.takePlacement(from: items[index])
         layout.items[index] = RemoteItem(id: newID ?? id, kind, items[index].rect, options: options)
+        let insets = items[index].insets.inside
+        if fits(kind, in: items[index].rect, insets: insets) { layout.items[index].insets = insets }
         return layout
     }
 
@@ -216,18 +216,26 @@ extension RemoteLayout {
     // MARK: Resizing an element
 
     /// Neighbours in the way give up the cells, as in a split view, move aside, or stop the resize.
-    func resizing(_ id: String, to target: GridRect) -> RemoteLayout? {
+    func resizing(_ id: String, to target: GridRect, insets: CellInsets = .none) -> RemoteLayout? {
         guard let index = items.firstIndex(where: { $0.id == id }) else { return nil }
-        guard isInside(target), fits(items[index].kind, in: target) else { return nil }
+        guard isInside(target), fits(items[index].kind, in: target, insets: insets) else { return nil }
         let old = items[index].rect
-        if target == old { return self }
+        if target == old, insets == items[index].insets { return self }
         var layout = self
         layout.items[index].rect = target
+        layout.items[index].insets = insets
         if target.columns > old.columns || target.rows > old.rows { layout.items[index].options.diameter = nil }
         for other in items where other.id != id && other.rect.intersects(target) {
             guard let smaller = other.rect.trimmed(by: target), fits(other.kind, in: smaller),
                   let place = layout.items.firstIndex(where: { $0.id == other.id }) else { continue }
             layout.items[place].rect = smaller
+            // The edge that gave way goes to its new cells; the others stay.
+            var kept = other.insets
+            if smaller.column != other.rect.column { kept.leading = nil }
+            if smaller.maxColumn != other.rect.maxColumn { kept.trailing = nil }
+            if smaller.row != other.rect.row { kept.top = nil }
+            if smaller.maxRow != other.rect.maxRow { kept.bottom = nil }
+            layout.items[place].insets = fits(other.kind, in: smaller, insets: kept) ? kept : .none
         }
         return layout.pushingAside(from: id)
     }
@@ -260,6 +268,10 @@ extension RemoteLayout {
         var layout = self
         layout.rows.remove(at: row)
         for index in layout.items.indices {
+            if layout.items[index].rect.row == row { layout.items[index].insets.top = nil }
+            if layout.items[index].rect.maxRow == row + 1 { layout.items[index].insets.bottom = nil }
+        }
+        for index in layout.items.indices {
             let rect = layout.items[index].rect
             if rect.row > row { layout.items[index].rect.row -= 1 }
             else if rect.maxRow > row { layout.items[index].rect.rows -= 1 }
@@ -278,6 +290,10 @@ extension RemoteLayout {
         var layout = self
         for _ in 0..<Self.columnStep {
             let column = side == .leading ? 0 : layout.columnCount - 1
+            for index in layout.items.indices {
+                if layout.items[index].rect.column == column { layout.items[index].insets.leading = nil }
+                if layout.items[index].rect.maxColumn == column + 1 { layout.items[index].insets.trailing = nil }
+            }
             layout.columnCount -= 1
             for index in layout.items.indices {
                 let rect = layout.items[index].rect
@@ -300,7 +316,7 @@ extension RemoteLayout {
             .reduce(16) { max($0, $1.kind.minimumSize().height) }
     }
 
-    private func withinLimit(_ limit: CGSize) -> RemoteLayout? {
+    func withinLimit(_ limit: CGSize) -> RemoteLayout? {
         let layout = resized(to: size, limit: limit)
         return layout.width <= limit.width + 0.5 && layout.height <= limit.height + 0.5 && layout.problems.isEmpty ? layout : nil
     }
@@ -329,12 +345,13 @@ extension RemoteLayout {
         layout.items = []
         // The required elements choose first.
         for var item in items.filter(\.kind.isRequired) + items.filter({ !$0.kind.isRequired }) {
+            if isInside(item.rect), !fits(item.kind, in: item.rect, insets: item.insets) { item.insets = .none }
             if item.kind.isRequired, layout.items.contains(where: { $0.kind == item.kind }) { continue }
             if !ids.insert(item.id).inserted {
                 item.id = UUID().uuidString
                 ids.insert(item.id)
             }
-            if layout.isFree(item.rect), layout.fits(item.kind, in: item.rect) {
+            if layout.isFree(item.rect), layout.fits(item.kind, in: item.rect, insets: item.insets) {
                 layout.items.append(item)
             } else {
                 waiting.append(item)
