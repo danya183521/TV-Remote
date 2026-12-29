@@ -10,6 +10,7 @@
 - New elements: Now Playing with artwork and progress, next and previous, skip by 10, 15 or 30 seconds, navigation buttons, single volume buttons and one-click app buttons
 - App icons and the list of apps are kept between launches, so app buttons look right before the Apple TV answers
 - A little more room between the touch area and the buttons below it
+- Quitting with unsaved changes in the editor asks about them first
 - Layouts are saved with a backup copy, and a damaged file is set aside instead of losing them
 
 ## TV Remote 1.0.0

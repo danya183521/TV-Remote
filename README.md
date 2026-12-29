@@ -5,7 +5,7 @@
 <p align="center">A free, open-source Apple TV remote in your macOS menu bar.<br>Swipe on your trackpad, type with your keyboard, and pause with your Mac’s media keys.</p>
 
 <p align="center">
-  <a href="https://github.com/danya183521/TV-Remote/releases/download/v1.0.0/TV-Remote-1.0.0.dmg"><img src="https://img.shields.io/badge/Download_for_Mac-DMG-007AFF?style=for-the-badge&logo=apple&logoColor=white" alt="Download TV Remote for Mac (DMG)"></a>
+  <a href="https://github.com/danya183521/TV-Remote/releases/download/v1.1.0/TV-Remote-1.1.0.dmg"><img src="https://img.shields.io/badge/Download_for_Mac-DMG-007AFF?style=for-the-badge&logo=apple&logoColor=white" alt="Download TV Remote for Mac (DMG)"></a>
 </p>
 
 <p align="center">
@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">macOS 14+ · Apple silicon and Intel · English and Russian<br>
-<a href="#install">Install &amp; first launch</a> · <a href="#pair-your-apple-tv">Pair your Apple TV</a> · <a href="#keyboard">Keyboard shortcuts</a></p>
+<a href="#install">Install &amp; first launch</a> · <a href="#customise-the-remote">Customise the remote</a> · <a href="#pair-your-apple-tv">Pair your Apple TV</a> · <a href="#keyboard">Keyboard shortcuts</a></p>
 
 ## Pause the TV while your Mac keeps playing
 
@@ -42,6 +42,10 @@ Everything runs on your local network. There is no account, no server and no ana
 
 <p align="center"><img src="docs/images/editor.png" width="800" alt="The layout editor: the catalogue on the left, the remote in the middle, the properties of the selected button on the right"></p>
 
+Four layouts come with the app – Classic, Compact, Horizontal and Media – and you can make any number of your own.
+
+<p align="center"><img src="docs/images/layouts.png" width="800" alt="The four built-in layouts: Classic, Compact, Horizontal and Media with a Now Playing card"></p>
+
 - Drag buttons, widgets and the apps of your Apple TV from the catalogue onto the remote. Drag them on the remote to move or swap them, and pull their handles to resize them. The remote shows the result before you let go; Escape cancels.
 - Elements snap to the middle of the remote and to each other, with yellow guides. Hold ⌘ to place them freely. The inspector on the right sets exact sizes, alignment, shape and action.
 - Pull the edges of the remote itself for any width and height; everything on it adapts. The plus buttons add a row or a column.
@@ -59,7 +63,7 @@ Layouts are stored on this Mac, in the app's own folder.
 
 ## Install
 
-1. Download [TV-Remote-1.0.0.dmg](https://github.com/danya183521/TV-Remote/releases/download/v1.0.0/TV-Remote-1.0.0.dmg) and open it.
+1. Download [TV-Remote-1.1.0.dmg](https://github.com/danya183521/TV-Remote/releases/download/v1.1.0/TV-Remote-1.1.0.dmg) and open it.
 2. Drag TV Remote to the Applications folder.
 3. Open TV Remote from Applications. The first time, macOS refuses to open it, because the app is not notarised by Apple (see below). Open System Settings → Privacy & Security, scroll down to the message about TV Remote and click **Open Anyway**. This is needed once.
 
@@ -68,7 +72,7 @@ Layouts are stored on this Mac, in the app's own folder.
 To check the download, compare its SHA-256 with the one on the [release page](https://github.com/danya183521/TV-Remote/releases/latest):
 
 ```bash
-shasum -a 256 ~/Downloads/TV-Remote-1.0.0.dmg
+shasum -a 256 ~/Downloads/TV-Remote-1.1.0.dmg
 ```
 
 ### Why macOS warns about it
