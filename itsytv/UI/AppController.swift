@@ -494,9 +494,11 @@ final class AppController: NSObject, NSMenuDelegate {
                 }
             }
             menu.addItem(loginItem)
-            menu.addItem(createCheckboxItem(title: L("Show in Dock"), isOn: DockIcon.isOn) {
-                DockIcon.set(!DockIcon.isOn)
-            })
+            if DockIcon.isAvailable {
+                menu.addItem(createCheckboxItem(title: L("Show in Dock"), isOn: DockIcon.isOn) {
+                    DockIcon.set(!DockIcon.isOn)
+                })
+            }
             #if !APPSTORE
             let updateItem = createActionItem(title: L("Check for updates..."), symbolName: "arrow.triangle.2.circlepath") {
                 UpdateChecker.check()

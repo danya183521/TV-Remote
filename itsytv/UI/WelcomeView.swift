@@ -32,14 +32,21 @@ struct WelcomeView: View {
             if model.iconHidden {
                 Text("Its icon is hidden right now – your menu bar is full, or TV Remote is turned off in System Settings → Menu Bar.")
                     .multilineTextAlignment(.center)
-                Text("Turn it on there (or turn off icons you don’t need), or keep TV Remote in the Dock – click it any time to open the remote.")
+                Text(DockIcon.isAvailable
+                     ? "Turn it on there (or turn off icons you don’t need), or keep TV Remote in the Dock – click it any time to open the remote."
+                     : "Turn it on there, or turn off icons you don’t need.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 HStack(spacing: 10) {
-                    Button("Menu Bar Settings", action: onMenuBarSettings)
-                    Button("Show in Dock", action: onShowInDock)
-                        .keyboardShortcut(.defaultAction)
+                    if DockIcon.isAvailable {
+                        Button("Menu Bar Settings", action: onMenuBarSettings)
+                        Button("Show in Dock", action: onShowInDock)
+                            .keyboardShortcut(.defaultAction)
+                    } else {
+                        Button("Menu Bar Settings", action: onMenuBarSettings)
+                            .keyboardShortcut(.defaultAction)
+                    }
                 }
                 .padding(.top, 4)
             } else {

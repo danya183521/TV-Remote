@@ -1011,6 +1011,16 @@
         }
       }
     },
+    "Turn it on there, or turn off icons you don’t need.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включите его там или выключите ненужные значки."
+          }
+        }
+      }
+    },
     "Turn on TV Remote in System Settings → Privacy & Security → Local Network.": {
       "localizations": {
         "ru": {

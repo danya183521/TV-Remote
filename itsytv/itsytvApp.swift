@@ -35,7 +35,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // The layout preview touches no real pairing, so it never asks for Keychain access.
         if AppController.previewsLayout { KeychainStorage.configure(service: "local.tvremote.preview") }
         #endif
-        if DockIcon.isOn { DockIcon.apply() }
+        // Always: a relaunch by macOS can otherwise bring the app back with the policy it had before.
+        DockIcon.apply()
         appController = AppController(manager: manager, iconLoader: iconLoader)
         #if DEBUG
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in

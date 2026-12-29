@@ -1216,8 +1216,10 @@ struct SettingsView: View {
                         }
                     }
                 // Reachable from the app menu once Itsytv is in the Dock.
-                Toggle("Show in Dock", isOn: $showInDock)
-                    .onChange(of: showInDock) { _, _ in DockIcon.apply() }
+                if DockIcon.isAvailable {
+                    Toggle("Show in Dock", isOn: $showInDock)
+                        .onChange(of: showInDock) { _, _ in DockIcon.apply() }
+                }
                 #if !APPSTORE
                 Toggle("Automatically check for updates", isOn: $updates.automaticallyChecksForUpdates)
                 LabeledContent("Software updates") {
