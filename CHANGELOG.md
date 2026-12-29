@@ -1,5 +1,14 @@
 # Changelog
 
+## TV Remote 1.1.0
+
+- A layout editor: right-click the menu bar icon and choose Customize Remote…. Drag buttons, widgets and Apple TV apps onto the remote, move, swap, resize and remove them, with undo and redo. Nothing done in the editor reaches the Apple TV
+- The remote takes any width and height the screen has room for, and its buttons adapt; rows and columns can be added
+- Four built-in layouts – Classic (the remote as it was), Compact, Horizontal and Media – and any number of your own, to switch from the menu bar icon's menu
+- New elements: Now Playing with artwork and progress, next and previous, skip by 10, 15 or 30 seconds, navigation buttons, single volume buttons and one-click app buttons
+- App icons and the list of apps are kept between launches, so app buttons look right before the Apple TV answers
+- Layouts are saved with a backup copy, and a damaged file is set aside instead of losing them
+
 ## TV Remote 1.0.0
 
 TV Remote is a fork of Itsytv 2.0.0. Everything below this entry is Itsytv's own history.

@@ -81,9 +81,11 @@ struct InputCapture: Equatable {
     var asleep = false
     /// "Mac media keys" in the remote's settings.
     var mediaKeysEnabled = true
+    /// The layout editor is the active window: the keys belong to it, and the media keys to macOS.
+    var editing = false
 
     /// Arrows, Return, Escape, Space and typed text.
-    var capturesKeys: Bool { remoteHasKeyboard && connected && !asleep }
+    var capturesKeys: Bool { remoteHasKeyboard && connected && !asleep && !editing }
 
     var capturesMediaKeys: Bool { capturesKeys && mediaKeysEnabled }
 }

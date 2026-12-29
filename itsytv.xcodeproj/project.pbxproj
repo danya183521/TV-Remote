@@ -10,31 +10,46 @@
 		01D50E58B7BA0D5E11A216C0 /* PanelPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5750C1F2B2E9F13B704573C5 /* PanelPlacement.swift */; };
 		0404482AB284C2F5F7C64DCA /* itsytv.sdef in Resources */ = {isa = PBXBuildFile; fileRef = 466549D051A8AA48573F4D3C /* itsytv.sdef */; };
 		04B91318A7A4D90EBBC85E30 /* ReviewPromptRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E82D4BFAA79B5673EE66524 /* ReviewPromptRule.swift */; };
+		05AC70905E7C0BE481A94FF1 /* InstalledAppsCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51D19DD5BB81379C01E9CF0F /* InstalledAppsCache.swift */; };
+		062FA522096155BAAB5AE80B /* RemoteElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC86C6B01367EEF01E36A74 /* RemoteElement.swift */; };
 		07D3D7E74CD03AF737ADC91C /* WelcomeGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A9DE95693155EF2BB9EF1B7 /* WelcomeGateTests.swift */; };
+		07D43DBC2EABD34C6D6B0BBE /* LayoutTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F30C6618C72CAFB3C5F90A0 /* LayoutTemplate.swift */; };
+		086C54FD84523DB75F5E3B2C /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E43F156D98B99EE21264DA4 /* InspectorView.swift */; };
 		0970D29DA4ADC331B414E3A7 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33A08B6BDD79978663B1BE2C /* Localization.swift */; };
 		0B1935647CB0158FA4C8C57B /* RemoteWindowTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 595827BB5DFF7481D715BB22 /* RemoteWindowTests.swift */; };
 		0C86671D8877FE7C8B7B2122 /* AppController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A6B139D2AD9E05258EF370 /* AppController.swift */; };
 		0D27299625E7B925A67886CE /* DockIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84C05CDEE58FEFC7BE736063 /* DockIcon.swift */; };
+		154EECD968BBBB85DA84ABB3 /* LayoutEditorWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A7DBAEAC8F5E6ACDE99036 /* LayoutEditorWindow.swift */; };
 		183C705285D28E5450097AF4 /* ItsytvCore in Frameworks */ = {isa = PBXBuildFile; productRef = BAD5ABA33DE7B20050A9A8B3 /* ItsytvCore */; };
 		19F29E28CA37A7857E3174FA /* PanelPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5750C1F2B2E9F13B704573C5 /* PanelPlacement.swift */; };
 		1B836C9E77F9697C6758CDFA /* OpenRemoteIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C80C428BF9323C023E1BF27 /* OpenRemoteIntent.swift */; };
 		1D1D3E4D2A4A6B1CFE1311C9 /* DockIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84C05CDEE58FEFC7BE736063 /* DockIcon.swift */; };
 		1E5C77C2D0F836753A5B19E3 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = AD92C3A1B9C83AADDF2F4B87 /* Sparkle */; };
+		1F6684E9083D830692EDE148 /* RemoteActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E63621D873AE27DC419379D /* RemoteActionTests.swift */; };
 		20C54F75B6CB874139B24124 /* ComposeAwareTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = E619F59C98B368504AC4C48B /* ComposeAwareTextField.swift */; };
+		2A8308D79F801ED4B5B7CB12 /* RemoteElements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C6FB889509EB3472923B9CF /* RemoteElements.swift */; };
+		2B002C8EF93E4DB32F7D1057 /* LayoutLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F58C08B9D3743C5D65062A3 /* LayoutLibrary.swift */; };
+		2B042CB31F6874979DFCF3AE /* LayoutGestures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 832A52C14AF72191EAA187B4 /* LayoutGestures.swift */; };
+		2B3768BBC0AA839705900FDA /* LayoutGestureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF8D9C2331D8914F23757B9B /* LayoutGestureTests.swift */; };
 		2C2A96ABF88E193D75BBEAB6 /* MenuBarIconVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4254C66ABCEFD0F382ABA30E /* MenuBarIconVisibility.swift */; };
+		2D0C3E9CE319C0B72B795C78 /* LayoutStorageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C27403E3D6FE3CFF571FBE49 /* LayoutStorageTests.swift */; };
 		2EBC64CD8480E65BBA321324 /* OpenNearestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AC11424DD2939614F491AAF /* OpenNearestTests.swift */; };
 		2F7504EEC45452E1599A2A16 /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 153C6B227296DACAB04BF8CD /* MenuBarView.swift */; };
 		3007D88F122C41BFBD5F5203 /* MediaKeysTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE29AEB4AD6E4D90301A895 /* MediaKeysTests.swift */; };
 		304230FD8850A21D055269F6 /* LaunchGreeting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C043347C31CAF35B650895C /* LaunchGreeting.swift */; };
 		316371F7935D35FB50082ABE /* WelcomeGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C4A221079B318310200AB82 /* WelcomeGate.swift */; };
+		3400606D0AB260839A621CC3 /* LayoutEditorModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EA256B368FCE02A67343691 /* LayoutEditorModelTests.swift */; };
 		346D5C1B9814437CCC848617 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE3578D1ADD3031BE0BE5FE3 /* DesignSystem.swift */; };
 		3663F3B05F2FBC2812C058A0 /* ReopenAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = E51BB73F11B11AE08571BCEE /* ReopenAction.swift */; };
 		372A1C0BCC1766313AB92E00 /* ShortcutsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3064B2D317A093FAD619DFFA /* ShortcutsWindow.swift */; };
 		3751F39F3E79425194500C18 /* itsyhome-icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 301E241A7522A003FDE0488B /* itsyhome-icon.png */; };
 		375C4628EBE6F2DA557DE3FA /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = E39A096E194EF552A2076056 /* AppIcon.icon */; };
+		38BE6711999177A19384C96E /* LayoutEditing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BC77360460AC60298D0E37C /* LayoutEditing.swift */; };
 		39271DC15DA68ACC2CA6B454 /* UpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27179D5A6CBDB0A7F88DCB68 /* UpdateChecker.swift */; };
 		3D130801D89FB8DBBCF801BF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5F28993B7D227EBA7044C284 /* Assets.xcassets */; };
 		3D1A49FBCB942829A03241C2 /* MediaKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959613DB0D271C7301695167 /* MediaKeys.swift */; };
+		3D562C26918FD07CDB0E3D80 /* CatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 502F2EB8FB692467B3500B24 /* CatalogView.swift */; };
+		3D6EC1DFB851C7C5B00934AD /* RemoteLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC9FAF8D39573535C85CD112 /* RemoteLayoutTests.swift */; };
 		3F97652FF81C5A922B2AE83F /* OpenRemoteIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8C80C428BF9323C023E1BF27 /* OpenRemoteIntent.swift */; };
 		43CA076CA52C41F228D41DC1 /* itsytvApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48BCC5968171B43AA6DCC750 /* itsytvApp.swift */; };
 		45FE387AC933202EC3944555 /* ShortcutKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54BD4083F0A106BE5673E03D /* ShortcutKeys.swift */; };
@@ -42,30 +57,45 @@
 		4CABB3ABCA5BDF1ED4BC0510 /* WelcomeGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C4A221079B318310200AB82 /* WelcomeGate.swift */; };
 		4D260E75ED3E0B4A9627606F /* ReopenAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = E51BB73F11B11AE08571BCEE /* ReopenAction.swift */; };
 		4D5A354CFCA8402CA7382DA8 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8218A013AEA145818067D58C /* PrivacyInfo.xcprivacy */; };
+		4D649D842CD89CB64EF1336C /* InstalledAppsCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51D19DD5BB81379C01E9CF0F /* InstalledAppsCache.swift */; };
 		4D7D9132ED97BE0CC61745A5 /* AppController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44A6B139D2AD9E05258EF370 /* AppController.swift */; };
 		5411A5D5CACD62E2146CB236 /* RemoteShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = B44CB0E413C202CD90F4BB32 /* RemoteShortcut.swift */; };
 		584BD7384A81485052A19F68 /* OpenNearest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 829A6B6A3978DCA956DDE448 /* OpenNearest.swift */; };
 		5AC35DE79B93C5A13A26A026 /* RemoteWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B95034C1F7BE5FEF9B2C9529 /* RemoteWindow.swift */; };
+		5CA4C3839E76E34EAC09803E /* InstalledAppsCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51D19DD5BB81379C01E9CF0F /* InstalledAppsCache.swift */; };
+		5D96902B657C1C8AE6517DDA /* LayoutEditing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BC77360460AC60298D0E37C /* LayoutEditing.swift */; };
 		5DDB72F1A8D96647AFDEDF36 /* HighlightingMenuItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EADFCB2690334E5ABB94BCB5 /* HighlightingMenuItemView.swift */; };
 		5FD79AE17905946EC167068B /* RemoteShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = B44CB0E413C202CD90F4BB32 /* RemoteShortcut.swift */; };
+		5FEC1D563BFA35D1BF1C7135 /* EditHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CD6AF6C9DE570BBD88092B6 /* EditHistory.swift */; };
+		60EAFCC97FA9617CE772F1EA /* RemoteElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC86C6B01367EEF01E36A74 /* RemoteElement.swift */; };
 		6707495164BFADC9C34C3CF9 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500EE2C7FC8E849D96A01D90 /* WelcomeView.swift */; };
+		6887E52859CDEBC4AF723E21 /* LayoutEditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1418FAF187F09314CBC4B026 /* LayoutEditorModel.swift */; };
 		695BCEFAC7CD90437C8B407A /* MediaKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959613DB0D271C7301695167 /* MediaKeys.swift */; };
 		69F529AAF358CE3280F656DC /* AppIconLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F5E6F650EDAEA06DF59F61C /* AppIconLoader.swift */; };
 		6AC69B0DB0AB867BC36D98CA /* RemoteWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B95034C1F7BE5FEF9B2C9529 /* RemoteWindow.swift */; };
 		6DF47D44036C7961F72DC132 /* CloseOnClickOutside.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D50153025C7761FC914BE41 /* CloseOnClickOutside.swift */; };
+		7005B1D018DC08DF74E1C994 /* EditHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CD6AF6C9DE570BBD88092B6 /* EditHistory.swift */; };
 		71A34862EB1B075CDDCC309B /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33A08B6BDD79978663B1BE2C /* Localization.swift */; };
+		7303E495CAE41F3D4066C101 /* LayoutEditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1418FAF187F09314CBC4B026 /* LayoutEditorModel.swift */; };
 		7310D2C4E9828DEDA3B73E4D /* RemoteWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B95034C1F7BE5FEF9B2C9529 /* RemoteWindow.swift */; };
+		7482D4AA3731D8A6F8C3E3EF /* RemoteElement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC86C6B01367EEF01E36A74 /* RemoteElement.swift */; };
 		78F3C6FC49F2A18C04979BF5 /* IosPromoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB440558F7FA0F3F9777AACA /* IosPromoView.swift */; };
 		7A3568713E090CE245939E33 /* ItsytvCore in Frameworks */ = {isa = PBXBuildFile; productRef = 864241DF74F7FFB2EE4CD3C8 /* ItsytvCore */; };
 		7A91F28E536F0B82CC1C6ACF /* LaunchGreeting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C043347C31CAF35B650895C /* LaunchGreeting.swift */; };
+		7B515BF9CA32151871697883 /* LayoutGestures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 832A52C14AF72191EAA187B4 /* LayoutGestures.swift */; };
+		7BE0CE01A8F3812265EC71F1 /* LayoutLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F58C08B9D3743C5D65062A3 /* LayoutLibrary.swift */; };
 		7C7DC85D6DE2F676AA9537C6 /* RemoteShortcutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31B2CF1DA4BCB1C7BCB8F3BC /* RemoteShortcutTests.swift */; };
+		7C8EC2BE5A57AC3AA78E1FEA /* LayoutEditingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A812F4A037DCBF7D32294A70 /* LayoutEditingTests.swift */; };
 		7D84399A14269788AED9353D /* RemoteShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = B44CB0E413C202CD90F4BB32 /* RemoteShortcut.swift */; };
 		7F2BA7993A7889AD32AD5FB3 /* RemoteScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB9A18235D10AA7DA8CDC4CF /* RemoteScreenView.swift */; };
 		80E037245A3EA82E31D9E9B7 /* ShortcutsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3064B2D317A093FAD619DFFA /* ShortcutsWindow.swift */; };
 		83B6F0D5B41F8D638746EE10 /* ReopenAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = E51BB73F11B11AE08571BCEE /* ReopenAction.swift */; };
 		855D174B59D3CA8D0DCF7446 /* AppIconLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F5E6F650EDAEA06DF59F61C /* AppIconLoader.swift */; };
+		86BCE16D01F41B520BF6B4C7 /* LayoutTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F30C6618C72CAFB3C5F90A0 /* LayoutTemplate.swift */; };
 		86F79FF0B4AAE51A1164C2F0 /* MediaKeyTap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61BD646AED649BA7C1C4F6C9 /* MediaKeyTap.swift */; };
 		871FE09060A9AAB578D99FF6 /* CloseOnClickOutside.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D50153025C7761FC914BE41 /* CloseOnClickOutside.swift */; };
+		87D503C491CEE90A58300D87 /* RemoteLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32DF6E28528378533C661A4B /* RemoteLayout.swift */; };
+		891FCE652776BE6CB1DC1939 /* RemoteElements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C6FB889509EB3472923B9CF /* RemoteElements.swift */; };
 		8A584A6605C0349AC3A37097 /* ComposeAwareTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = E619F59C98B368504AC4C48B /* ComposeAwareTextField.swift */; };
 		8BEE92CF1A85534CAB64E22A /* SystemSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0BABFCB8BBEB450B827ED55 /* SystemSettingsPane.swift */; };
 		8CB0E45AC08E352DD16BC6A2 /* WelcomeGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C4A221079B318310200AB82 /* WelcomeGate.swift */; };
@@ -76,15 +106,21 @@
 		931351466FCED8AB00602CCB /* OpenNearest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 829A6B6A3978DCA956DDE448 /* OpenNearest.swift */; };
 		9535F585A5936A7E0230C456 /* ReopenActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 531F93F9D961C431172D6928 /* ReopenActionTests.swift */; };
 		97DBB59A6D9DE55C52D1A3B1 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = E39A096E194EF552A2076056 /* AppIcon.icon */; };
+		98EEE00517AFFD38AA1337E4 /* LayoutLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F58C08B9D3743C5D65062A3 /* LayoutLibrary.swift */; };
 		9A37DCEBC67AE73C145D2DA1 /* HighlightingMenuItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EADFCB2690334E5ABB94BCB5 /* HighlightingMenuItemView.swift */; };
+		9BC6A93F2E3CD56C2C134EDA /* LayoutGestures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 832A52C14AF72191EAA187B4 /* LayoutGestures.swift */; };
 		9C82B2DA6B23B3E8998F6D40 /* LaunchGreetingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA2D6063AC7B282E69D7CB6C /* LaunchGreetingTests.swift */; };
 		A10DCFCFEF870BAAF759153F /* RemoteShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BC8854BEA25A33ABC7B8391 /* RemoteShortcuts.swift */; };
 		A1170C206A12E02B81F20176 /* UpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27179D5A6CBDB0A7F88DCB68 /* UpdateChecker.swift */; };
 		A454F1C3AC3E06C6835D7367 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE3578D1ADD3031BE0BE5FE3 /* DesignSystem.swift */; };
+		A63446F4B27A117CCD39E68C /* RemoteLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32DF6E28528378533C661A4B /* RemoteLayout.swift */; };
 		A91E66B49ABA518741D9995D /* CloseOnClickOutside.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D50153025C7761FC914BE41 /* CloseOnClickOutside.swift */; };
+		AB66065D3297AFBE99A04C44 /* LayoutEditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1418FAF187F09314CBC4B026 /* LayoutEditorModel.swift */; };
 		AEDE158D69D70DA87BAFA371 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 500EE2C7FC8E849D96A01D90 /* WelcomeView.swift */; };
 		B0FAA86CBDC3DCDB9A207DB1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 8218A013AEA145818067D58C /* PrivacyInfo.xcprivacy */; };
+		B2150068A98280219B60C267 /* LayoutTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F30C6618C72CAFB3C5F90A0 /* LayoutTemplate.swift */; };
 		B27CB9531CBFE8CECF978AB6 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 97C717CADF0F8C4FFB69D8B1 /* InfoPlist.xcstrings */; };
+		B2ACE30F3D8D3598B322B578 /* LocalizationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B8CEDA1E227CB52BA4F0A3A /* LocalizationTests.swift */; };
 		B2D48F6D53C069B0E7910631 /* MenuBarIconVisibilityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2558DF9EB3FE1A00F39F7C6 /* MenuBarIconVisibilityTests.swift */; };
 		B3B6F31551DA6013D68D5132 /* CloseOnClickOutsideTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B44AEB3CDB157F4368D8B06B /* CloseOnClickOutsideTests.swift */; };
 		B3C225E72E537BB7DA1DB05A /* ShortcutKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54BD4083F0A106BE5673E03D /* ShortcutKeys.swift */; };
@@ -97,37 +133,56 @@
 		C3937F8411EB94ACF7E247B3 /* ScriptCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5816496F57FB6E465E2F7AE1 /* ScriptCommands.swift */; };
 		C41F94A7771882B8D575BFC0 /* SystemSettingsPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0BABFCB8BBEB450B827ED55 /* SystemSettingsPane.swift */; };
 		C4D299E347F6B21C232C7F73 /* MediaKeys.swift in Sources */ = {isa = PBXBuildFile; fileRef = 959613DB0D271C7301695167 /* MediaKeys.swift */; };
+		C506A104096414409C7FDEEA /* LayoutEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8328104403E5566E40C83B /* LayoutEditorView.swift */; };
 		C64B9C2C9A06B3272AAA0040 /* HotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A88B494B3394351AB0EC2B9F /* HotkeyManager.swift */; };
+		C85AB917444B38FA133906CA /* EditHistory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CD6AF6C9DE570BBD88092B6 /* EditHistory.swift */; };
+		C8B9F06FB85C69A1239B7867 /* CatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 502F2EB8FB692467B3500B24 /* CatalogView.swift */; };
 		C903679CA96A8C0FC6D863E7 /* RemoteScreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB9A18235D10AA7DA8CDC4CF /* RemoteScreenView.swift */; };
 		CA8E33A13A70B327FDD3BEC9 /* IosPromoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB440558F7FA0F3F9777AACA /* IosPromoView.swift */; };
 		CA95F0218B143959F3FE2AEB /* PanelPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5750C1F2B2E9F13B704573C5 /* PanelPlacement.swift */; };
 		CC9A5E5C241DE948E81CC1FF /* ReviewPromptRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E82D4BFAA79B5673EE66524 /* ReviewPromptRule.swift */; };
 		CE451D14C070EAB62926E0D7 /* OpenNearest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 829A6B6A3978DCA956DDE448 /* OpenNearest.swift */; };
 		D140B50486C1A61F2A6DE78D /* MenuBarIconVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4254C66ABCEFD0F382ABA30E /* MenuBarIconVisibility.swift */; };
+		D39712BB862F67A7DC4DFF7C /* RemoteLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32DF6E28528378533C661A4B /* RemoteLayout.swift */; };
 		D451651640FC3B65EE2709B0 /* MenuBarIconVisibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4254C66ABCEFD0F382ABA30E /* MenuBarIconVisibility.swift */; };
+		D67C8B1AC245726795431889 /* LayoutCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D8F9A79D6B2D15577EE677A /* LayoutCanvasView.swift */; };
 		D82732EC64013C23E52AD344 /* LaunchGreeting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C043347C31CAF35B650895C /* LaunchGreeting.swift */; };
+		DA9A0A8A200B343E9A73DB22 /* LayoutCanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D8F9A79D6B2D15577EE677A /* LayoutCanvasView.swift */; };
 		DF7A28DDC9376707C01EBF3B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5F28993B7D227EBA7044C284 /* Assets.xcassets */; };
 		E0375876F58AD566D424B73B /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 153C6B227296DACAB04BF8CD /* MenuBarView.swift */; };
+		E197D260C16DE9866558DD8B /* LayoutEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB8328104403E5566E40C83B /* LayoutEditorView.swift */; };
 		E1F98A953FE8A70427E8D81C /* HotkeyManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A88B494B3394351AB0EC2B9F /* HotkeyManager.swift */; };
+		E722B877127516ACFF6D4ED0 /* InspectorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E43F156D98B99EE21264DA4 /* InspectorView.swift */; };
 		F241224CA372040BBBCA33BB /* RemoteShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BC8854BEA25A33ABC7B8391 /* RemoteShortcuts.swift */; };
+		F3B883822F4300B436F2A849 /* LayoutEditorWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68A7DBAEAC8F5E6ACDE99036 /* LayoutEditorWindow.swift */; };
+		F46F483E44191B273E473E64 /* LayoutEditing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2BC77360460AC60298D0E37C /* LayoutEditing.swift */; };
 		F5DCFF920C525AB55A5F5F08 /* ScriptCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5816496F57FB6E465E2F7AE1 /* ScriptCommands.swift */; };
 		F6E0EECA3A61DF91D19B3014 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33A08B6BDD79978663B1BE2C /* Localization.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		0F58C08B9D3743C5D65062A3 /* LayoutLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutLibrary.swift; sourceTree = "<group>"; };
 		0F5E6F650EDAEA06DF59F61C /* AppIconLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconLoader.swift; sourceTree = "<group>"; };
+		1418FAF187F09314CBC4B026 /* LayoutEditorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutEditorModel.swift; sourceTree = "<group>"; };
 		153C6B227296DACAB04BF8CD /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		1A9DE95693155EF2BB9EF1B7 /* WelcomeGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeGateTests.swift; sourceTree = "<group>"; };
 		1C043347C31CAF35B650895C /* LaunchGreeting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchGreeting.swift; sourceTree = "<group>"; };
 		27179D5A6CBDB0A7F88DCB68 /* UpdateChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateChecker.swift; sourceTree = "<group>"; };
 		2AC11424DD2939614F491AAF /* OpenNearestTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenNearestTests.swift; sourceTree = "<group>"; };
+		2B8CEDA1E227CB52BA4F0A3A /* LocalizationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationTests.swift; sourceTree = "<group>"; };
+		2BC77360460AC60298D0E37C /* LayoutEditing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutEditing.swift; sourceTree = "<group>"; };
 		2D50153025C7761FC914BE41 /* CloseOnClickOutside.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloseOnClickOutside.swift; sourceTree = "<group>"; };
+		2D8F9A79D6B2D15577EE677A /* LayoutCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutCanvasView.swift; sourceTree = "<group>"; };
 		301E241A7522A003FDE0488B /* itsyhome-icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "itsyhome-icon.png"; sourceTree = "<group>"; };
 		3064B2D317A093FAD619DFFA /* ShortcutsWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutsWindow.swift; sourceTree = "<group>"; };
 		31B2CF1DA4BCB1C7BCB8F3BC /* RemoteShortcutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteShortcutTests.swift; sourceTree = "<group>"; };
+		32DF6E28528378533C661A4B /* RemoteLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteLayout.swift; sourceTree = "<group>"; };
 		33A08B6BDD79978663B1BE2C /* Localization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization.swift; sourceTree = "<group>"; };
 		3BC8854BEA25A33ABC7B8391 /* RemoteShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteShortcuts.swift; sourceTree = "<group>"; };
 		3C4A221079B318310200AB82 /* WelcomeGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeGate.swift; sourceTree = "<group>"; };
+		3C6FB889509EB3472923B9CF /* RemoteElements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteElements.swift; sourceTree = "<group>"; };
+		3CD6AF6C9DE570BBD88092B6 /* EditHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditHistory.swift; sourceTree = "<group>"; };
+		3EA256B368FCE02A67343691 /* LayoutEditorModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutEditorModelTests.swift; sourceTree = "<group>"; };
 		4254C66ABCEFD0F382ABA30E /* MenuBarIconVisibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarIconVisibility.swift; sourceTree = "<group>"; };
 		44A6B139D2AD9E05258EF370 /* AppController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppController.swift; sourceTree = "<group>"; };
 		466549D051A8AA48573F4D3C /* itsytv.sdef */ = {isa = PBXFileReference; path = itsytv.sdef; sourceTree = "<group>"; };
@@ -136,7 +191,9 @@
 		49D8B07B232DD6FA52F96692 /* ReviewPromptRuleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPromptRuleTests.swift; sourceTree = "<group>"; };
 		4E82D4BFAA79B5673EE66524 /* ReviewPromptRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewPromptRule.swift; sourceTree = "<group>"; };
 		500EE2C7FC8E849D96A01D90 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
+		502F2EB8FB692467B3500B24 /* CatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogView.swift; sourceTree = "<group>"; };
 		50C8272C33FC1093975D963C /* itsytv-core */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "itsytv-core"; path = "Packages/itsytv-core"; sourceTree = SOURCE_ROOT; };
+		51D19DD5BB81379C01E9CF0F /* InstalledAppsCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstalledAppsCache.swift; sourceTree = "<group>"; };
 		531F93F9D961C431172D6928 /* ReopenActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReopenActionTests.swift; sourceTree = "<group>"; };
 		54BD4083F0A106BE5673E03D /* ShortcutKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShortcutKeys.swift; sourceTree = "<group>"; };
 		5750C1F2B2E9F13B704573C5 /* PanelPlacement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelPlacement.swift; sourceTree = "<group>"; };
@@ -144,14 +201,21 @@
 		595827BB5DFF7481D715BB22 /* RemoteWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteWindowTests.swift; sourceTree = "<group>"; };
 		5F28993B7D227EBA7044C284 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		61BD646AED649BA7C1C4F6C9 /* MediaKeyTap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaKeyTap.swift; sourceTree = "<group>"; };
+		68A7DBAEAC8F5E6ACDE99036 /* LayoutEditorWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutEditorWindow.swift; sourceTree = "<group>"; };
+		6E43F156D98B99EE21264DA4 /* InspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InspectorView.swift; sourceTree = "<group>"; };
 		75DA6D0398AC4362D4AFE04C /* PanelPlacementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanelPlacementTests.swift; sourceTree = "<group>"; };
+		7E63621D873AE27DC419379D /* RemoteActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteActionTests.swift; sourceTree = "<group>"; };
 		8218A013AEA145818067D58C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		829A6B6A3978DCA956DDE448 /* OpenNearest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenNearest.swift; sourceTree = "<group>"; };
+		832A52C14AF72191EAA187B4 /* LayoutGestures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutGestures.swift; sourceTree = "<group>"; };
 		84C05CDEE58FEFC7BE736063 /* DockIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockIcon.swift; sourceTree = "<group>"; };
+		8AC86C6B01367EEF01E36A74 /* RemoteElement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteElement.swift; sourceTree = "<group>"; };
 		8C80C428BF9323C023E1BF27 /* OpenRemoteIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenRemoteIntent.swift; sourceTree = "<group>"; };
 		959613DB0D271C7301695167 /* MediaKeys.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaKeys.swift; sourceTree = "<group>"; };
 		97C717CADF0F8C4FFB69D8B1 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
+		9F30C6618C72CAFB3C5F90A0 /* LayoutTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutTemplate.swift; sourceTree = "<group>"; };
 		A0BABFCB8BBEB450B827ED55 /* SystemSettingsPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemSettingsPane.swift; sourceTree = "<group>"; };
+		A812F4A037DCBF7D32294A70 /* LayoutEditingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutEditingTests.swift; sourceTree = "<group>"; };
 		A88B494B3394351AB0EC2B9F /* HotkeyManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyManager.swift; sourceTree = "<group>"; };
 		AA2D6063AC7B282E69D7CB6C /* LaunchGreetingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchGreetingTests.swift; sourceTree = "<group>"; };
 		ACE29AEB4AD6E4D90301A895 /* MediaKeysTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MediaKeysTests.swift; sourceTree = "<group>"; };
@@ -159,6 +223,9 @@
 		B44AEB3CDB157F4368D8B06B /* CloseOnClickOutsideTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloseOnClickOutsideTests.swift; sourceTree = "<group>"; };
 		B44CB0E413C202CD90F4BB32 /* RemoteShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteShortcut.swift; sourceTree = "<group>"; };
 		B95034C1F7BE5FEF9B2C9529 /* RemoteWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteWindow.swift; sourceTree = "<group>"; };
+		BB8328104403E5566E40C83B /* LayoutEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutEditorView.swift; sourceTree = "<group>"; };
+		BC9FAF8D39573535C85CD112 /* RemoteLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteLayoutTests.swift; sourceTree = "<group>"; };
+		C27403E3D6FE3CFF571FBE49 /* LayoutStorageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutStorageTests.swift; sourceTree = "<group>"; };
 		CB9A18235D10AA7DA8CDC4CF /* RemoteScreenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteScreenView.swift; sourceTree = "<group>"; };
 		CC67EC9D53F6F6B7F931BF86 /* itsytv-appstore.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "itsytv-appstore.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		CE3578D1ADD3031BE0BE5FE3 /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
@@ -169,6 +236,7 @@
 		EADFCB2690334E5ABB94BCB5 /* HighlightingMenuItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightingMenuItemView.swift; sourceTree = "<group>"; };
 		ED5EC21387FB568AAF0E3EEF /* itsytv.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = itsytv.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		EE100F042147B76D5B463C1C /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		EF8D9C2331D8914F23757B9B /* LayoutGestureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayoutGestureTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -227,6 +295,8 @@
 			children = (
 				255C14439F29B17B635E0810 /* AppIntents */,
 				C365ED5632D7A1E4AF205161 /* DesignSystem */,
+				99A08CD71BF7DA0A2BF54F3B /* Editor */,
+				719EB573269FCE8EB4936678 /* Layout */,
 				B9077B7B1A4098CF0A040FA0 /* MRP */,
 				BF65FC683FAF39696A82D962 /* Onboarding */,
 				4F87B69295033C01B718195B /* Remote */,
@@ -272,6 +342,22 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		719EB573269FCE8EB4936678 /* Layout */ = {
+			isa = PBXGroup;
+			children = (
+				3CD6AF6C9DE570BBD88092B6 /* EditHistory.swift */,
+				51D19DD5BB81379C01E9CF0F /* InstalledAppsCache.swift */,
+				2BC77360460AC60298D0E37C /* LayoutEditing.swift */,
+				1418FAF187F09314CBC4B026 /* LayoutEditorModel.swift */,
+				832A52C14AF72191EAA187B4 /* LayoutGestures.swift */,
+				0F58C08B9D3743C5D65062A3 /* LayoutLibrary.swift */,
+				9F30C6618C72CAFB3C5F90A0 /* LayoutTemplate.swift */,
+				8AC86C6B01367EEF01E36A74 /* RemoteElement.swift */,
+				32DF6E28528378533C661A4B /* RemoteLayout.swift */,
+			);
+			path = Layout;
+			sourceTree = "<group>";
+		};
 		765BB3398321ADACDCB19F7E /* Shortcuts */ = {
 			isa = PBXGroup;
 			children = (
@@ -290,6 +376,7 @@
 				84C05CDEE58FEFC7BE736063 /* DockIcon.swift */,
 				DB440558F7FA0F3F9777AACA /* IosPromoView.swift */,
 				153C6B227296DACAB04BF8CD /* MenuBarView.swift */,
+				3C6FB889509EB3472923B9CF /* RemoteElements.swift */,
 				CB9A18235D10AA7DA8CDC4CF /* RemoteScreenView.swift */,
 				3BC8854BEA25A33ABC7B8391 /* RemoteShortcuts.swift */,
 				3064B2D317A093FAD619DFFA /* ShortcutsWindow.swift */,
@@ -304,10 +391,17 @@
 			children = (
 				B44AEB3CDB157F4368D8B06B /* CloseOnClickOutsideTests.swift */,
 				AA2D6063AC7B282E69D7CB6C /* LaunchGreetingTests.swift */,
+				A812F4A037DCBF7D32294A70 /* LayoutEditingTests.swift */,
+				3EA256B368FCE02A67343691 /* LayoutEditorModelTests.swift */,
+				EF8D9C2331D8914F23757B9B /* LayoutGestureTests.swift */,
+				C27403E3D6FE3CFF571FBE49 /* LayoutStorageTests.swift */,
+				2B8CEDA1E227CB52BA4F0A3A /* LocalizationTests.swift */,
 				ACE29AEB4AD6E4D90301A895 /* MediaKeysTests.swift */,
 				B2558DF9EB3FE1A00F39F7C6 /* MenuBarIconVisibilityTests.swift */,
 				2AC11424DD2939614F491AAF /* OpenNearestTests.swift */,
 				75DA6D0398AC4362D4AFE04C /* PanelPlacementTests.swift */,
+				7E63621D873AE27DC419379D /* RemoteActionTests.swift */,
+				BC9FAF8D39573535C85CD112 /* RemoteLayoutTests.swift */,
 				31B2CF1DA4BCB1C7BCB8F3BC /* RemoteShortcutTests.swift */,
 				595827BB5DFF7481D715BB22 /* RemoteWindowTests.swift */,
 				531F93F9D961C431172D6928 /* ReopenActionTests.swift */,
@@ -315,6 +409,18 @@
 				1A9DE95693155EF2BB9EF1B7 /* WelcomeGateTests.swift */,
 			);
 			path = itsytvTests;
+			sourceTree = "<group>";
+		};
+		99A08CD71BF7DA0A2BF54F3B /* Editor */ = {
+			isa = PBXGroup;
+			children = (
+				502F2EB8FB692467B3500B24 /* CatalogView.swift */,
+				6E43F156D98B99EE21264DA4 /* InspectorView.swift */,
+				2D8F9A79D6B2D15577EE677A /* LayoutCanvasView.swift */,
+				BB8328104403E5566E40C83B /* LayoutEditorView.swift */,
+				68A7DBAEAC8F5E6ACDE99036 /* LayoutEditorWindow.swift */,
+			);
+			path = Editor;
 			sourceTree = "<group>";
 		};
 		B9077B7B1A4098CF0A040FA0 /* MRP */ = {
@@ -504,9 +610,21 @@
 			files = (
 				A91E66B49ABA518741D9995D /* CloseOnClickOutside.swift in Sources */,
 				B3B6F31551DA6013D68D5132 /* CloseOnClickOutsideTests.swift in Sources */,
+				C85AB917444B38FA133906CA /* EditHistory.swift in Sources */,
+				05AC70905E7C0BE481A94FF1 /* InstalledAppsCache.swift in Sources */,
 				304230FD8850A21D055269F6 /* LaunchGreeting.swift in Sources */,
 				9C82B2DA6B23B3E8998F6D40 /* LaunchGreetingTests.swift in Sources */,
+				5D96902B657C1C8AE6517DDA /* LayoutEditing.swift in Sources */,
+				7C8EC2BE5A57AC3AA78E1FEA /* LayoutEditingTests.swift in Sources */,
+				AB66065D3297AFBE99A04C44 /* LayoutEditorModel.swift in Sources */,
+				3400606D0AB260839A621CC3 /* LayoutEditorModelTests.swift in Sources */,
+				2B3768BBC0AA839705900FDA /* LayoutGestureTests.swift in Sources */,
+				2B042CB31F6874979DFCF3AE /* LayoutGestures.swift in Sources */,
+				7BE0CE01A8F3812265EC71F1 /* LayoutLibrary.swift in Sources */,
+				2D0C3E9CE319C0B72B795C78 /* LayoutStorageTests.swift in Sources */,
+				86BCE16D01F41B520BF6B4C7 /* LayoutTemplate.swift in Sources */,
 				0970D29DA4ADC331B414E3A7 /* Localization.swift in Sources */,
+				B2ACE30F3D8D3598B322B578 /* LocalizationTests.swift in Sources */,
 				3D1A49FBCB942829A03241C2 /* MediaKeys.swift in Sources */,
 				3007D88F122C41BFBD5F5203 /* MediaKeysTests.swift in Sources */,
 				D451651640FC3B65EE2709B0 /* MenuBarIconVisibility.swift in Sources */,
@@ -515,6 +633,10 @@
 				2EBC64CD8480E65BBA321324 /* OpenNearestTests.swift in Sources */,
 				01D50E58B7BA0D5E11A216C0 /* PanelPlacement.swift in Sources */,
 				8FC371EF4654A86535EA7871 /* PanelPlacementTests.swift in Sources */,
+				1F6684E9083D830692EDE148 /* RemoteActionTests.swift in Sources */,
+				062FA522096155BAAB5AE80B /* RemoteElement.swift in Sources */,
+				D39712BB862F67A7DC4DFF7C /* RemoteLayout.swift in Sources */,
+				3D6EC1DFB851C7C5B00934AD /* RemoteLayoutTests.swift in Sources */,
 				5FD79AE17905946EC167068B /* RemoteShortcut.swift in Sources */,
 				7C7DC85D6DE2F676AA9537C6 /* RemoteShortcutTests.swift in Sources */,
 				7310D2C4E9828DEDA3B73E4D /* RemoteWindow.swift in Sources */,
@@ -535,14 +657,26 @@
 			files = (
 				0C86671D8877FE7C8B7B2122 /* AppController.swift in Sources */,
 				855D174B59D3CA8D0DCF7446 /* AppIconLoader.swift in Sources */,
+				C8B9F06FB85C69A1239B7867 /* CatalogView.swift in Sources */,
 				871FE09060A9AAB578D99FF6 /* CloseOnClickOutside.swift in Sources */,
 				20C54F75B6CB874139B24124 /* ComposeAwareTextField.swift in Sources */,
 				A454F1C3AC3E06C6835D7367 /* DesignSystem.swift in Sources */,
 				0D27299625E7B925A67886CE /* DockIcon.swift in Sources */,
+				7005B1D018DC08DF74E1C994 /* EditHistory.swift in Sources */,
 				9A37DCEBC67AE73C145D2DA1 /* HighlightingMenuItemView.swift in Sources */,
 				C64B9C2C9A06B3272AAA0040 /* HotkeyManager.swift in Sources */,
+				E722B877127516ACFF6D4ED0 /* InspectorView.swift in Sources */,
+				5CA4C3839E76E34EAC09803E /* InstalledAppsCache.swift in Sources */,
 				CA8E33A13A70B327FDD3BEC9 /* IosPromoView.swift in Sources */,
 				D82732EC64013C23E52AD344 /* LaunchGreeting.swift in Sources */,
+				DA9A0A8A200B343E9A73DB22 /* LayoutCanvasView.swift in Sources */,
+				38BE6711999177A19384C96E /* LayoutEditing.swift in Sources */,
+				6887E52859CDEBC4AF723E21 /* LayoutEditorModel.swift in Sources */,
+				E197D260C16DE9866558DD8B /* LayoutEditorView.swift in Sources */,
+				F3B883822F4300B436F2A849 /* LayoutEditorWindow.swift in Sources */,
+				9BC6A93F2E3CD56C2C134EDA /* LayoutGestures.swift in Sources */,
+				98EEE00517AFFD38AA1337E4 /* LayoutLibrary.swift in Sources */,
+				07D43DBC2EABD34C6D6B0BBE /* LayoutTemplate.swift in Sources */,
 				71A34862EB1B075CDDCC309B /* Localization.swift in Sources */,
 				488B26ED074D42FEBC9D7599 /* MediaKeyTap.swift in Sources */,
 				695BCEFAC7CD90437C8B407A /* MediaKeys.swift in Sources */,
@@ -551,6 +685,9 @@
 				584BD7384A81485052A19F68 /* OpenNearest.swift in Sources */,
 				3F97652FF81C5A922B2AE83F /* OpenRemoteIntent.swift in Sources */,
 				19F29E28CA37A7857E3174FA /* PanelPlacement.swift in Sources */,
+				7482D4AA3731D8A6F8C3E3EF /* RemoteElement.swift in Sources */,
+				891FCE652776BE6CB1DC1939 /* RemoteElements.swift in Sources */,
+				87D503C491CEE90A58300D87 /* RemoteLayout.swift in Sources */,
 				7F2BA7993A7889AD32AD5FB3 /* RemoteScreenView.swift in Sources */,
 				7D84399A14269788AED9353D /* RemoteShortcut.swift in Sources */,
 				F241224CA372040BBBCA33BB /* RemoteShortcuts.swift in Sources */,
@@ -574,14 +711,26 @@
 			files = (
 				4D7D9132ED97BE0CC61745A5 /* AppController.swift in Sources */,
 				69F529AAF358CE3280F656DC /* AppIconLoader.swift in Sources */,
+				3D562C26918FD07CDB0E3D80 /* CatalogView.swift in Sources */,
 				6DF47D44036C7961F72DC132 /* CloseOnClickOutside.swift in Sources */,
 				8A584A6605C0349AC3A37097 /* ComposeAwareTextField.swift in Sources */,
 				346D5C1B9814437CCC848617 /* DesignSystem.swift in Sources */,
 				1D1D3E4D2A4A6B1CFE1311C9 /* DockIcon.swift in Sources */,
+				5FEC1D563BFA35D1BF1C7135 /* EditHistory.swift in Sources */,
 				5DDB72F1A8D96647AFDEDF36 /* HighlightingMenuItemView.swift in Sources */,
 				E1F98A953FE8A70427E8D81C /* HotkeyManager.swift in Sources */,
+				086C54FD84523DB75F5E3B2C /* InspectorView.swift in Sources */,
+				4D649D842CD89CB64EF1336C /* InstalledAppsCache.swift in Sources */,
 				78F3C6FC49F2A18C04979BF5 /* IosPromoView.swift in Sources */,
 				7A91F28E536F0B82CC1C6ACF /* LaunchGreeting.swift in Sources */,
+				D67C8B1AC245726795431889 /* LayoutCanvasView.swift in Sources */,
+				F46F483E44191B273E473E64 /* LayoutEditing.swift in Sources */,
+				7303E495CAE41F3D4066C101 /* LayoutEditorModel.swift in Sources */,
+				C506A104096414409C7FDEEA /* LayoutEditorView.swift in Sources */,
+				154EECD968BBBB85DA84ABB3 /* LayoutEditorWindow.swift in Sources */,
+				7B515BF9CA32151871697883 /* LayoutGestures.swift in Sources */,
+				2B002C8EF93E4DB32F7D1057 /* LayoutLibrary.swift in Sources */,
+				B2150068A98280219B60C267 /* LayoutTemplate.swift in Sources */,
 				F6E0EECA3A61DF91D19B3014 /* Localization.swift in Sources */,
 				86F79FF0B4AAE51A1164C2F0 /* MediaKeyTap.swift in Sources */,
 				C4D299E347F6B21C232C7F73 /* MediaKeys.swift in Sources */,
@@ -590,6 +739,9 @@
 				CE451D14C070EAB62926E0D7 /* OpenNearest.swift in Sources */,
 				1B836C9E77F9697C6758CDFA /* OpenRemoteIntent.swift in Sources */,
 				CA95F0218B143959F3FE2AEB /* PanelPlacement.swift in Sources */,
+				60EAFCC97FA9617CE772F1EA /* RemoteElement.swift in Sources */,
+				2A8308D79F801ED4B5B7CB12 /* RemoteElements.swift in Sources */,
+				A63446F4B27A117CCD39E68C /* RemoteLayout.swift in Sources */,
 				C903679CA96A8C0FC6D863E7 /* RemoteScreenView.swift in Sources */,
 				5411A5D5CACD62E2146CB236 /* RemoteShortcut.swift in Sources */,
 				A10DCFCFEF870BAAF759153F /* RemoteShortcuts.swift in Sources */,
@@ -616,7 +768,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = itsytv/itsytv.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = itsytv/Info.plist;
@@ -624,7 +776,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.tvremote.app;
 				PRODUCT_NAME = "TV Remote";
 				SDKROOT = macosx;
@@ -638,7 +790,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "itsytv/itsytv-direct.entitlements";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "itsytv/Info-Direct.plist";
@@ -646,7 +798,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.tvremote.app;
 				PRODUCT_NAME = "TV Remote";
 				SDKROOT = macosx;
@@ -898,7 +1050,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "itsytv/itsytv-direct.entitlements";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "itsytv/Info-Direct.plist";
@@ -906,7 +1058,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.tvremote.app;
 				PRODUCT_NAME = "TV Remote";
 				SDKROOT = macosx;
@@ -919,7 +1071,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = itsytv/itsytv.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = itsytv/Info.plist;
@@ -927,7 +1079,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.tvremote.app;
 				PRODUCT_NAME = "TV Remote";
 				SDKROOT = macosx;
@@ -957,7 +1109,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "itsytv/itsytv-direct.entitlements";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "itsytv/Info-Direct.plist";
@@ -965,7 +1117,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.tvremote.app;
 				PRODUCT_NAME = "TV Remote";
 				SDKROOT = macosx;
@@ -1037,7 +1189,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = itsytv/itsytv.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = itsytv/Info.plist;
@@ -1045,7 +1197,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.tvremote.app;
 				PRODUCT_NAME = "TV Remote";
 				SDKROOT = macosx;
@@ -1059,7 +1211,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "itsytv/itsytv-direct.entitlements";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = "itsytv/Info-Direct.plist";
@@ -1067,7 +1219,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.tvremote.app;
 				PRODUCT_NAME = "TV Remote";
 				SDKROOT = macosx;
@@ -1080,7 +1232,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = itsytv/itsytv.entitlements;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = itsytv/Info.plist;
@@ -1088,7 +1240,7 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = local.tvremote.app;
 				PRODUCT_NAME = "TV Remote";
 				SDKROOT = macosx;

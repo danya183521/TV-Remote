@@ -37,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
         // Always: a relaunch by macOS can otherwise bring the app back with the policy it had before.
         DockIcon.apply()
-        appController = AppController(manager: manager, iconLoader: iconLoader)
+        appController = AppController(manager: manager, iconLoader: iconLoader, supportDirectory: Self.supportDirectory)
         #if DEBUG
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             self?.appController?.showLayoutPreview()
@@ -51,6 +51,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
             self?.greet()
         }
+    }
+
+    /// Where the layouts and the list of apps are kept.
+    private static var supportDirectory: URL {
+        #if DEBUG
+        // Every layout preview starts from the standard layouts.
+        if AppController.previewsLayout {
+            return FileManager.default.temporaryDirectory.appendingPathComponent("preview-\(ProcessInfo.processInfo.processIdentifier)")
+        }
+        #endif
+        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.temporaryDirectory
+        return base.appendingPathComponent(Bundle.main.bundleIdentifier ?? "TV Remote")
     }
 
     /// The welcome or (direct build) the iPhone app promo, as `LaunchGreeting` decides.
